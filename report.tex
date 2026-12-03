@@ -1,11 +1,12 @@
-\documentclass{amsart}
+\documentclass[journal]{IEEEtran}
 
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cite}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{graphicx}
 \usepackage{float}
-
-\providecommand{\subjclassCR}[1]{}
 
 \DeclareMathOperator*{\argmin}{arg\,min}
 \newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
@@ -13,16 +14,24 @@
 
 \begin{document}
 
-\title[Threshold Rerouting with Path-Dependent Costs]{Threshold-Based Rerouting under Path-Dependent Switching Costs in Computer Networks}
+\title{Threshold-Based Rerouting under Path-Dependent Switching Costs in Computer Networks}
 
+% TNSM requires an ORCID at submission; affiliation/e-mail go here if needed.
 \author{ALOMAN DENISA-MARIA}
 
-
-\subjclassCR{C.2.1 [\textbf{Computer-Communication Networks}]: \textit{Network Architecture and Design}; G.3 [\textbf{Probability and Statistics}]: \textit{Markov processes}}
-\keywords{rerouting, switching cost, Markov decision process, threshold policy, path overlap}
-
+\markboth{IEEE Transactions on Network and Service Management}%
+{Aloman: Threshold Rerouting with Path-Dependent Costs}
 
 \maketitle
+
+\begin{abstract}
+% TODO: 75--200 words, outlining the scope and contributions (required by TNSM).
+\end{abstract}
+
+\begin{IEEEkeywords}
+rerouting, switching cost, Markov decision process, threshold policy, path overlap
+\end{IEEEkeywords}
+
 \section{Introduction}
 \section{Related Work}
 \label{sec:related-work}
@@ -95,8 +104,10 @@ so $J = 1$ for identical paths and $J = 0$ for link-disjoint paths.
 
 Each link $e \in E'$ has a congestion state $x_e(t) \in \{0, 1\}$, where $0$ means free and $1$ means congested. The states of the links are independent two-state Markov chains. Link $e$ has the transition probabilities
 \begin{equation}
-  \Pr[x_e(t+1) = 1 \mid x_e(t) = 0] = p_e, \qquad
-  \Pr[x_e(t+1) = 0 \mid x_e(t) = 1] = q_e.
+\begin{split}
+  \Pr[x_e(t+1) = 1 \mid x_e(t) = 0] &= p_e, \\
+  \Pr[x_e(t+1) = 0 \mid x_e(t) = 1] &= q_e.
+\end{split}
   \label{eq:markov}
 \end{equation}
 The stationary probability of congestion is $\pi_e = p_e/(p_e+q_e)$. The speed at which the state changes is controlled by the second eigenvalue of the chain, $\rho_e = 1 - p_e - q_e$: a value close to $1$ means slowly changing (autocorrelated) states, and a value close to $0$ or negative means fast fluctuations. The chain is specified by $(\pi_e, \rho_e)$ through $p_e = \pi_e (1-\rho_e)$ and $q_e = (1-\pi_e)(1-\rho_e)$. These are valid probabilities if and only if $\rho_e \ge 1 - 1/\max(\pi_e, 1-\pi_e)$. For $\pi_e = 0.3$ this means $\rho_e \ge -0.43$, so the smallest persistence used in the grid experiments is $-0.4$.
@@ -105,7 +116,10 @@ In the grid experiments all links have the same $(\pi, \rho)$, and $\pi$ is kept
 
 The cost of a link is $c_e(x) = c^0 + \delta x$, where $c^0$ is the free-flow cost and $\delta > 0$ is the congestion penalty; in all experiments $c^0 = \delta = 1$. The cost of a path is the sum of its link costs:
 \begin{equation}
-  C_i(x) = \sum_{e \in P_i} c_e(x_e) = c^0 \abs{P_i} + \delta \sum_{e \in P_i} x_e, \qquad x \in \{0,1\}^m.
+\begin{split}
+  C_i(x) &= \sum_{e \in P_i} c_e(x_e) \\
+         &= c^0 \abs{P_i} + \delta \sum_{e \in P_i} x_e, \qquad x \in \{0,1\}^m.
+\end{split}
   \label{eq:pathcost}
 \end{equation}
 Since $c^0 = \delta = 1$, all path costs are integers. This has a consequence for threshold rules (Section~3.5): the cost difference between two paths takes only a few values, so a threshold has only a few distinct effective settings.
@@ -131,7 +145,10 @@ At each time step the controller observes the current path $i$ and the congestio
 \end{itemize}
 The optimal value function satisfies the Bellman equation:
 \begin{equation}
-  V^*(i,x) = \min_{j} \Bigl[\, s(i,j) + C_j(x) + \gamma \sum_{x'} \Pr(x,x')\, V^*(j,x') \Bigr].
+\begin{split}
+  V^*(i,x) = \min_{j} \Bigl[\, & s(i,j) + C_j(x) \\
+   & + \gamma \sum_{x'} \Pr(x,x')\, V^*(j,x') \Bigr].
+\end{split}
   \label{eq:bellman}
 \end{equation}
 The operator on the right-hand side is a $\gamma$-contraction in the sup norm, so value iteration converges to the unique solution $V^*$~\cite{puterman1994,bertsekas}. The iteration stops when $\norm{V_{n+1} - V_n}_\infty < \eta (1-\gamma)/(2\gamma)$, which guarantees that the resulting policy is $\eta$-optimal; the experiments use $\eta = 10^{-9}$. The optimal policy is the minimizing action in \eqref{eq:bellman}, and ties are broken in favour of keeping the current path.
@@ -156,8 +173,10 @@ Two remarks limit how the results can be read. First, OA with $\alpha = 0$ is TH
 
 For a stationary policy $\sigma$, the value function is computed exactly by policy evaluation, by solving the linear system:
 \begin{equation}
-  V^{\sigma} = c_{\sigma} + \gamma T_{\sigma} V^{\sigma}, \qquad
-  V^{\sigma} = (I - \gamma T_{\sigma})^{-1} c_{\sigma},
+\begin{split}
+  V^{\sigma} &= c_{\sigma} + \gamma T_{\sigma} V^{\sigma}, \\
+  V^{\sigma} &= (I - \gamma T_{\sigma})^{-1} c_{\sigma},
+\end{split}
   \label{eq:policyeval}
 \end{equation}
 where $c_\sigma$ is the vector of costs under $\sigma$ and $T_\sigma$ the transition matrix of the state under $\sigma$. This avoids the noise of simulation for the main results. The metrics are:
@@ -173,9 +192,10 @@ where $c_\sigma$ is the vector of costs under $\sigma$ and $T_\sigma$ the transi
 
 The parameters of the experiments are the following; everything else is fixed ($c^0 = \delta = 1$, $\gamma = 0.95$).
 
-\begin{table}[ht]
+\begin{table*}[!t]
   \centering
   \footnotesize
+  \caption{Parameters of the experiments.}
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
     \toprule
     Parameter & Values & Purpose \\
@@ -186,7 +206,7 @@ The parameters of the experiments are the following; everything else is fixed ($
     Instance & A: $k = 2$ disjoint paths ($m = 4$); B: $k = 3$ paths, two of them sharing two links ($m = 7$) & Overlap structure \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 The experiments are:
 \begin{itemize}
@@ -317,8 +337,11 @@ Instance B introduces two partially overlapping paths and one
 disjoint path. The experiment compares the constant and
 overlap-dependent switching-penalty models.
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
+\caption{Optimality gaps on Instance B.}
+\label{tab:e2}
+\footnotesize
 \begin{tabular}{lrrr}
 \hline
 Policy & Mean gap & Maximum gap & Scenarios above 5\% \\
@@ -329,8 +352,6 @@ GR, overlap penalty & 3.42\% & -- & -- \\
 NS, overlap penalty & 8.17\% & -- & -- \\
 \hline
 \end{tabular}
-\caption{Optimality gaps on Instance B.}
-\label{tab:e2}
 \end{table}
 
 The overlap-dependent penalty increases the mean TH gap from
@@ -352,8 +373,11 @@ congestion probability $\pi_e\in[0.1,0.6]$ and persistence
 $\rho_e\in[-0.1,0.95]$. The switching penalty is selected from
 $s_0\in\{0.5,1,2\}$.
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
+\caption{Optimality gaps over 100 random scenarios.}
+\label{tab:e3}
+\footnotesize
 \begin{tabular}{lrrr}
 \hline
 Policy & Mean gap & Median gap & Maximum gap \\
@@ -363,8 +387,6 @@ TH, overlap penalty & 0.74\% & 0.26\% & 4.59\% \\
 OA, overlap penalty & 0.30\% & 0.20\% & 1.15\% \\
 \hline
 \end{tabular}
-\caption{Optimality gaps over 100 random scenarios.}
-\label{tab:e3}
 \end{table}
 
 No policy exceeds the $5\%$ tolerance. Under the overlap-dependent
@@ -392,8 +414,12 @@ $0.009$ for $p$ and $0.008$ for $q$.
 The selected parameters are $\theta=1$ for TH and
 $\theta_0=0$, $\alpha=0.5$ for OA.
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
+\caption{Trace-driven replay results. Values are means and standard
+errors across the five test traces.}
+\label{tab:e4}
+\footnotesize
 \begin{tabular}{lrrr}
 \hline
 Policy & Average cost & Gap & Switches/step \\
@@ -405,9 +431,6 @@ TH  & $3.823\pm0.007$ & 3.04\% & 0.034 \\
 OA  & $3.742\pm0.008$ & 0.88\% & 0.044 \\
 \hline
 \end{tabular}
-\caption{Trace-driven replay results. Values are means and standard
-errors across the five test traces.}
-\label{tab:e4}
 \end{table}
 
 OA is closer to OPT than TH, with a gap of $0.88\%$ instead of
@@ -469,7 +492,7 @@ some difficult cases remain.
 Figure~\ref{fig:failure-region} shows the resulting failure
 regions.
 
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=0.75\linewidth]{failure_region_pi_s0.png}
 \caption{Failure regions of TH and OA as a function of the
@@ -508,8 +531,11 @@ between alternatives with similar lengths. The link states are
 derived from network-wide traffic, rather than from the traffic
 of this individual source-destination pair.
 
-\begin{table}[ht]
+\begin{table}[!t]
 \centering
+\caption{Estimated-model costs on the GÉANT test period.}
+\label{tab:geant}
+\footnotesize
 \begin{tabular}{lrrr}
 \hline
 Policy & $s_0=2$ & $s_0=4$ & $s_0=8$ \\
@@ -521,8 +547,6 @@ TH  & 4.238 & 4.301 & 4.315 \\
 OA  & 4.238 & 4.301 & 4.315 \\
 \hline
 \end{tabular}
-\caption{Estimated-model costs on the GÉANT test period.}
-\label{tab:geant}
 \end{table}
 
 For $s_0=2$, NS has a cost approximately $20.4\%$ higher than
@@ -598,98 +622,78 @@ The experiments have the following limitations:
     conclusions.
 \end{itemize}
 
-
 \begin{thebibliography}{10}
 
 \bibitem{alizadeh2014}
-{\sc Alizadeh, M., et~al.}
-\newblock {CONGA}: Distributed congestion-aware load balancing for datacenters.
-\newblock In {\em Proceedings of the ACM SIGCOMM\/} (Chicago, IL, Aug. 2014),
-  pp.~503--514.
+M.~Alizadeh \emph{et~al.}, ``{CONGA}: Distributed congestion-aware load
+  balancing for datacenters,'' in \emph{Proc. ACM SIGCOMM}, Chicago, IL, Aug.
+  2014, pp. 503--514.
 
 \bibitem{anjali2002}
-{\sc Anjali, T., Scoglio, C., de~Oliveira, J.~C., Akyildiz, I.~F., and Uhl, G.}
-\newblock Optimal policy for label switched path setup in {MPLS} networks.
-\newblock {\em Computer Networks 39\/} (2002), 165--183.
+T.~Anjali, C.~Scoglio, J.~C. de~Oliveira, I.~F. Akyildiz, and G.~Uhl, ``Optimal
+  policy for label switched path setup in {MPLS} networks,'' \emph{Computer
+  Networks}, vol.~39, pp. 165--183, 2002.
 
 \bibitem{applegate2003}
-{\sc Applegate, D., and Cohen, E.}
-\newblock Making intra-domain routing robust to changing and uncertain traffic
-  demands: Understanding fundamental tradeoffs.
-\newblock In {\em Proceedings of the ACM SIGCOMM\/} (Karlsruhe, Germany, 2003),
-  pp.~313--324.
+D.~Applegate and E.~Cohen, ``Making intra-domain routing robust to changing and
+  uncertain traffic demands: Understanding fundamental tradeoffs,'' in
+  \emph{Proc. ACM SIGCOMM}, Karlsruhe, Germany, 2003, pp. 313--324.
 
 \bibitem{asawa1996}
-{\sc Asawa, M., and Teneketzis, D.}
-\newblock Multi-armed bandits with switching penalties.
-\newblock {\em IEEE Transactions on Automatic Control 41}, 3 (Mar. 1996),
-  328--348.
+M.~Asawa and D.~Teneketzis, ``Multi-armed bandits with switching penalties,''
+  \emph{IEEE Trans. Autom. Control}, vol.~41, no.~3, pp. 328--348, Mar. 1996.
 
 \bibitem{banks1994}
-{\sc Banks, J.~S., and Sundaram, R.~K.}
-\newblock Switching costs and the {Gittins} index.
-\newblock {\em Econometrica 62}, 3 (1994), 687--694.
+J.~S. Banks and R.~K. Sundaram, ``Switching costs and the {Gittins} index,''
+  \emph{Econometrica}, vol.~62, no.~3, pp. 687--694, 1994.
 
 \bibitem{bertsekas}
-{\sc Bertsekas, D.~P.}
-\newblock {\em Dynamic Programming and Optimal Control}.
-\newblock Athena Scientific, Belmont, MA.
+D.~P. Bertsekas, \emph{Dynamic Programming and Optimal Control}.\hskip 1em plus
+  0.5em minus 0.4em\relax Belmont, MA: Athena Scientific.
 
 \bibitem{fortz2000}
-{\sc Fortz, B., and Thorup, M.}
-\newblock Internet traffic engineering by optimizing {OSPF} weights.
-\newblock In {\em Proceedings of the IEEE INFOCOM\/} (Tel Aviv, Israel, 2000),
-  pp.~519--528.
+B.~Fortz and M.~Thorup, ``Internet traffic engineering by optimizing {OSPF}
+  weights,'' in \emph{Proc. IEEE INFOCOM}, Tel Aviv, Israel, 2000, pp.
+  519--528.
 
 \bibitem{hamouda2020}
-{\sc Hamouda, E.}
-\newblock An optimal flow admission and routing control policy for resource
-  constrained networks.
-\newblock {\em Sensors 20}, 22 (Nov. 2020), 6566.
+E.~Hamouda, ``An optimal flow admission and routing control policy for resource
+  constrained networks,'' \emph{Sensors}, vol.~20, no.~22, p. 6566, Nov. 2020.
 
 \bibitem{hopps2000}
-{\sc Hopps, C.}
-\newblock Analysis of an equal-cost multi-path algorithm.
-\newblock RFC 2992, IETF, Nov. 2000.
+C.~Hopps, ``Analysis of an equal-cost multi-path algorithm,'' IETF, RFC 2992,
+  Nov. 2000.
 
 \bibitem{kabbani2014}
-{\sc Kabbani, A., Vamanan, B., Hasan, J., and Duchene, F.}
-\newblock {FlowBender}: Flow-level adaptive routing for improved latency and
-  throughput in datacenter networks.
-\newblock In {\em Proceedings of the ACM CoNEXT '14\/} (Sydney, Australia, Dec.
-  2014), pp.~149--159.
+A.~Kabbani, B.~Vamanan, J.~Hasan, and F.~Duchene, ``{FlowBender}: Flow-level
+  adaptive routing for improved latency and throughput in datacenter
+  networks,'' in \emph{Proc. ACM CoNEXT}, Sydney, Australia, Dec. 2014, pp.
+  149--159.
 
 \bibitem{kikuchi2025}
-{\sc Kikuchi, T., Sato, T., and Oki, E.}
-\newblock Dynamic packet flow allocation method considering reconfiguration
-  overhead with intermediate solutions in software-defined networks.
-\newblock {\em IEICE Transactions on Communications E108-B}, 7 (July 2025),
-  768--779.
+T.~Kikuchi, T.~Sato, and E.~Oki, ``Dynamic packet flow allocation method
+  considering reconfiguration overhead with intermediate solutions in
+  software-defined networks,'' \emph{IEICE Trans. Commun.}, vol. E108-B, no.~7,
+  pp. 768--779, Jul. 2025.
 
 \bibitem{levering2022}
-{\sc Levering, N., Boon, M., Mandjes, M., and N{\'u}{\~n}ez-Queija, R.}
-\newblock A framework for efficient dynamic routing under stochastically
-  varying conditions.
-\newblock {\em Transportation Research Part B: Methodological\/} (2022).
+N.~Levering, M.~Boon, M.~Mandjes, and R.~N{\'u}{\~n}ez-Queija, ``A framework
+  for efficient dynamic routing under stochastically varying conditions,''
+  \emph{Transportation Research Part B: Methodological}, 2022.
 
 \bibitem{ninomora2008}
-{\sc Ni{\~n}o-Mora, J.}
-\newblock A faster index algorithm and a computational study for bandits with
-  switching costs.
-\newblock {\em INFORMS Journal on Computing 20}, 2 (2008), 255--269.
+J.~Ni{\~n}o-Mora, ``A faster index algorithm and a computational study for
+  bandits with switching costs,'' \emph{INFORMS J. Comput.}, vol.~20, no.~2, pp.
+  255--269, 2008.
 
 \bibitem{puterman1994}
-{\sc Puterman, M.~L.}
-\newblock {\em Markov Decision Processes: Discrete Stochastic Dynamic
-  Programming}.
-\newblock Wiley, New York, 1994.
+M.~L. Puterman, \emph{Markov Decision Processes: Discrete Stochastic Dynamic
+  Programming}.\hskip 1em plus 0.5em minus 0.4em\relax New York: Wiley, 1994.
 
 \bibitem{uhlig2006}
-{\sc Uhlig, S., Quoitin, B., Balon, S., and Lepropre, J.}
-\newblock Providing public intradomain traffic matrices to the research
-  community.
-\newblock {\em ACM SIGCOMM Computer Communication Review 36}, 1 (Jan. 2006),
-  83--86.
+S.~Uhlig, B.~Quoitin, S.~Balon, and J.~Lepropre, ``Providing public
+  intradomain traffic matrices to the research community,'' \emph{ACM SIGCOMM
+  Comput. Commun. Rev.}, vol.~36, no.~1, pp. 83--86, Jan. 2006.
 
 \end{thebibliography}
 
