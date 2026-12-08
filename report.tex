@@ -33,6 +33,32 @@ rerouting, switching cost, Markov decision process, threshold policy, path overl
 \end{IEEEkeywords}
 
 \section{Introduction}
+\label{sec:intro}
+
+When a network offers several paths between a source and a destination, a flow can be kept on its path or moved to another one. Reactive schemes move it when congestion is detected, as FlowBender does~\cite{kabbani2014}. Every move has a cost: packets can be reordered and the network has to be reconfigured~\cite{kabbani2014,kikuchi2025}.
+
+This makes the decision a trade-off. A controller that always moves to the cheapest path (greedy) pays the switching cost repeatedly and may oscillate, while one that never moves cannot react. In practice the trade-off is handled by threshold rules: the path is changed only when the gain exceeds a threshold. These rules are simple, but the cited works do not compare them with an optimal policy, so it is not known how far they are from the best decision, or when they fail.
+
+Markov decision processes give such an optimum. Anjali et al.~\cite{anjali2002} and Hamouda~\cite{hamouda2020} show that the optimal policy has a threshold structure, and Hamouda reports that a threshold heuristic loses 1.40\% of the optimum on average and 4.29\% at most. Ni{\~n}o-Mora~\cite{ninomora2008} reports a gap below about 0.3\% for an index policy with switching costs. In these works the switching cost is constant or independent of the route. In a real network it depends on the route: moving between paths that share links changes fewer links than moving to a disjoint path, which is the overhead counted by Kikuchi et al.~\cite{kikuchi2025}. The open problem is how close a threshold is to the optimum in this case, and where it fails.
+
+We model the keep-or-switch decision among $k$ paths as an MDP with independent two-state congestion links and a switching penalty proportional to the fraction of links that change. The optimum is computed exactly and compared with never-switch, greedy, a static threshold and an overlap-aware threshold. Instead of testing a few scenarios, we search for the scenarios in which the thresholds lose most.
+
+The study answers four research questions:
+\begin{itemize}
+  \item \textbf{RQ1:} how close is a tuned static threshold to the optimum, under a constant and an overlap-dependent penalty?
+  \item \textbf{RQ2:} under which conditions does it fail (gap above 2\% or 5\%)?
+  \item \textbf{RQ3:} does an overlap-aware threshold repair these failures?
+  \item \textbf{RQ4:} do the conclusions hold on measured traffic (G\'{E}ANT~\cite{uhlig2006}), in a preliminary check?
+\end{itemize}
+
+The new results are:
+\begin{itemize}
+  \item on small instances the static threshold is within 1.42\% of the optimum (homogeneous links) and 4.59\% (random heterogeneous links);
+  \item an adversarial search finds gaps of about 14--15\% when a link used by only one of two overlapping paths is almost always congested and the penalty is large; this also happens under a constant penalty;
+  \item the overlap-aware threshold reduces the loss on most of the failure map, but not at the largest penalty; on G\'{E}ANT a threshold matches greedy with about eleven times fewer switches, but link independence does not hold.
+\end{itemize}
+
+The results are limited to small instances, one topology, a few seeds and one real pair. Section~\ref{sec:related-work} reviews related work, Section~\ref{sec:model} defines the model and the experiments, Section~\ref{sec:case-study} gives the case study and its discussion, and Section~5 concludes.
 \section{Related Work}
 \label{sec:related-work}
 
