@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-% TODO: 75--200 words, outlining the scope and contributions (required by TNSM).
+Practical rerouting rules move a flow only when the expected gain exceeds a threshold, but how far such rules are from the optimum, and when they fail, is rarely quantified, especially when the cost of a switch depends on how much the old and the new path share. We model the keep-or-switch decision among $k$ candidate paths as a Markov decision process with independent two-state congestion links and a switching penalty that is either constant or proportional to the fraction of links that change. Our contribution combines an overlap-dependent penalty with an exact optimal benchmark (value iteration) for a tuned static threshold and an overlap-aware threshold, and maps where the threshold fails. On small instances the static threshold stays within 1.42\% of the optimum with homogeneous links and within 4.59\% in a random stress test with heterogeneous links. An adversarial search, however, finds gaps of about 14--15\% when a link used by only one of two overlapping paths is almost always congested and the penalty is large; a map over congestion probability and penalty shows that this failure region also appears under a constant penalty. The overlap-aware rule reduces the loss over most of the map, but not at the largest penalty. A preliminary check on public G\'{E}ANT traffic matrices shows that a threshold matches greedy rerouting with about eleven times fewer switches, while the independence assumption of the model fails on real traffic.
 \end{abstract}
 
 \begin{IEEEkeywords}
