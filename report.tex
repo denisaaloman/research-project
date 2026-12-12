@@ -346,6 +346,41 @@ The implementation is validated with seven automated tests:
     dataset.
 \end{itemize}
 
+\subsection{A Worked Example on Instance A}
+\label{sec:example}
+
+This example follows the approach step by step on the smallest instance. Instance A has two link-disjoint paths, $P_1=\{a,b\}$ and $P_2=\{c,d\}$, so $C_1(x)=2+x_a+x_b$ and $C_2(x)=2+x_c+x_d$. All links have $\pi=0.3$ and $\rho=0.5$ (hence $p=0.15$ and $q=0.35$), the penalty is constant with $s_0=2$, and $\gamma=0.95$. The MDP has $2\times 16=32$ states. The values in Steps~1 and~2 are obtained by value iteration and policy evaluation; the trace of Step~3 can be checked by hand.
+
+\textbf{Step 1: one Bellman comparison.} Take the state in which the flow is on $P_1$, links $a,b$ are congested and $c,d$ are free. Then $C_1=4$, $C_2=2$ and the gain is $g=2$. Keeping the path has value $4+0.95\,\mathbb{E}[V^*(P_1,x')]=53.17$, while switching has value $2+2+0.95\,\mathbb{E}[V^*(P_2,x')]=51.96$, so the optimal action is to switch. Now take the state in which only $a$ is congested: $C_1=3$, $C_2=2$, $g=1$. Keeping has value $51.67$ and switching $51.93$, so the optimal action is to keep: the switch costs $2$ and the present gain is only $1$.
+
+\textbf{Step 2: the optimal policy.} Among the 16 congestion vectors with the flow on $P_1$, 11 have gain 0, 4 have gain 1 and one has gain 2 (the vector above). The optimal policy switches only in the last one, that is, when $g>1$. It is a threshold rule on the gain with $\theta=1$, which is the value selected by the tuning of TH. The expected discounted costs from the initial distribution are $50.93$ for the optimal policy and for TH with $\theta=1$, $51.74$ for greedy (gap $1.59\%$) and $52.00$ for never-switch (gap $2.11\%$).
+
+\textbf{Step 3: an illustrative trace.} Table~\ref{tab:trace} replays the policies on an eight-step sequence of link states chosen by hand to show the behaviour (it is not a result of the experiments). The flow starts on $P_1$; the cost of a step is the penalty paid plus the cost of the path used.
+
+\begin{table}[!t]
+\centering
+\caption{Illustrative trace on instance A. Each cell gives the path used and the cost of the step; $^\ast$ marks a switch.}
+\label{tab:trace}
+\footnotesize
+\begin{tabular}{@{}cccll@{}}
+\toprule
+$t$ & $(a,b\,|\,c,d)$ & $C_1/C_2$ & Greedy & TH, $\theta{=}1$ \\
+\midrule
+1 & 0\,0\,|\,0\,0 & 2/2 & $P_1$, 2 & $P_1$, 2 \\
+2 & 1\,0\,|\,0\,0 & 3/2 & $P_2$, 4$^\ast$ & $P_1$, 3 \\
+3 & 0\,0\,|\,1\,0 & 2/3 & $P_1$, 4$^\ast$ & $P_1$, 2 \\
+4 & 1\,1\,|\,0\,0 & 4/2 & $P_2$, 4$^\ast$ & $P_2$, 4$^\ast$ \\
+5 & 1\,1\,|\,0\,0 & 4/2 & $P_2$, 2 & $P_2$, 2 \\
+6 & 0\,0\,|\,1\,1 & 2/4 & $P_1$, 4$^\ast$ & $P_1$, 4$^\ast$ \\
+7 & 0\,0\,|\,1\,1 & 2/4 & $P_1$, 2 & $P_1$, 2 \\
+8 & 0\,0\,|\,0\,0 & 2/2 & $P_1$, 2 & $P_1$, 2 \\
+\midrule
+\multicolumn{3}{r}{Total} & 24 & 21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Greedy moves at $t=2$ and $t=3$ for a gain of $1$ each time, pays the penalty twice and ends up on the path it left (oscillation). TH with $\theta=1$ waits until the gain is $2$, and its decisions coincide with those of the optimal policy on this trace, with a total cost of $21$. Never-switch also costs $21$ on this short trace; in expectation it is worse ($52.00$ against $50.93$), because over a longer horizon it cannot leave a path that stays congested.
 
 \subsection{Results}
 
