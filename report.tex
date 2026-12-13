@@ -283,7 +283,28 @@ The implementation is checked by seven automatic tests, six of them against the 
   \item Real-data pipeline: the script that converts traffic matrices and a topology into link states, estimates the chains, tunes and replays the policies runs end to end on a small fake dataset in the G\'{E}ANT format. It is a smoke test of the code and not a result.
 \end{itemize}
 The stress test (E3) is also a robustness check of the conclusions with respect to the parameters of the links. The topology is fixed (instance B), so robustness with respect to the topology is not tested.
+\subsection{Summary of the Proposed Approach and Its Original Aspects}
+\label{sec:approach}
 
+\textbf{The approach in five steps.}
+\begin{enumerate}
+  \item \emph{Model.} The keep-or-switch decision among $k$ candidate paths is an MDP whose state is the current path and the congestion vector of the links used by the candidates (Section~3.4). The switching penalty is constant (M1) or proportional to the fraction of links that change, $s_0\,(1-J)$ (M2, Section~3.3).
+  \item \emph{Exact benchmark.} The optimal policy is computed by value iteration until it is $\eta$-optimal, and the cost of any stationary policy is evaluated exactly by solving a linear system~\eqref{eq:policyeval}, so the gaps are free of simulation noise.
+  \item \emph{Policies.} Never-switch, greedy, a static threshold on the gain, and an overlap-aware threshold whose value grows with the penalty of the move (Section~3.5). The parameters of the thresholds are tuned separately for every scenario, which gives each family its best case.
+  \item \emph{Search for failures.} A scenario is a failure at tolerance $\varepsilon$ if the tuned threshold loses more than $\varepsilon$ of the optimum. Failures are looked for on grids and random scenarios (E1--E3), by an adversarial search (random scenarios followed by hill-climbing, E5) and on a map over the congestion probability of one link and the penalty (E6).
+  \item \emph{Trace-driven check.} The transition probabilities of every link are estimated from the sequence of link states, the policies are tuned on the estimated chains and replayed on a held-out part of the trace, with the same pipeline for synthetic traces and for the G\'{E}ANT matrices (E4 and Section~4).
+\end{enumerate}
+
+\textbf{What is not new.} The MDP formulation, value iteration and the threshold structure of the optimal policy for two paths and a constant penalty are known~\cite{anjali2002,hamouda2020,puterman1994,bertsekas}.
+
+\textbf{What is different from the works reviewed in Section~2.}
+\begin{itemize}
+  \item \emph{Overlap-dependent penalty with an exact optimum.} The works that compare a threshold with an optimum use a switching cost that is constant or independent of the route~\cite{anjali2002,hamouda2020,ninomora2008}, and the works that count the overhead of changing routes do not compare with an optimum~\cite{kikuchi2025,kabbani2014}. Here the penalty depends on the overlap of the two paths and the benchmark is the exact optimal policy.
+  \item \emph{Where the threshold fails, not only how large the gap is.} Instead of a gap on a fixed set of cases, the study looks for the conditions in which the tuned threshold loses most, with an adversarial search and a failure map over the penalty and the congestion probability.
+  \item \emph{Overlap-aware threshold.} The threshold is $\theta_0+\alpha\, s(i,j^*)$, so it depends on the penalty of the specific move. For $\theta_0=0$ and $\alpha=1$ it is the one-step lookahead rule related to the least one-step cost policy of Anjali et al.~\cite{anjali2002}, but with a route-dependent penalty.
+  \item \emph{Explicit information gap.} The optimal policy observes every link, while the thresholds see only the costs of the paths, so the gap measures the loss of the rule together with the loss of information.
+  \item \emph{Link to measured traffic.} Per-link Markov chains are estimated from the G\'{E}ANT matrices~\cite{uhlig2006}, which makes it possible to test the independence assumption of the model on real traffic.
+\end{itemize}
 \section{Case Study}
 \label{sec:case-study}
 
