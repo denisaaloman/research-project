@@ -707,7 +707,22 @@ The experiments have the following limitations:
     acceptance criterion. Other tolerances may lead to different
     conclusions.
 \end{itemize}
+\section{Conclusions}
+\label{sec:conclusions}
 
+This paper measured how far threshold rules for rerouting are from the exact optimum when the cost of a switch depends on how much the old and the new path share. The keep-or-switch decision was modeled as a Markov decision process, the optimal policy was computed by value iteration, and a tuned static threshold and an overlap-aware threshold were compared with it on small instances, in an adversarial search and in a preliminary check on public G\'{E}ANT traffic.
+
+On small instances the tuned static threshold is close to the optimum. With two disjoint paths and a constant penalty it is optimal in all 25 scenarios. With three paths its maximum gap is 1.42\% on the homogeneous grid and 4.59\% in the random stress test with heterogeneous links, and the overlap-dependent penalty raises the mean gap on the grid from 0.01\% to 0.16\%. This is of the order of the 1.40\% mean and 4.29\% maximum reported by Hamouda~\cite{hamouda2020} for a threshold heuristic, and larger than the gap below about 0.3\% reported by Ni{\~n}o-Mora~\cite{ninomora2008} for an index policy; the comparison is indicative only, since the models and the instances differ.
+
+The threshold fails, however, when the switching penalty is large ($s_0/\delta$ between 3.5 and 4) and the congestion probabilities of the links that distinguish two overlapping paths differ strongly. The adversarial search found gaps of 14.3\%--15.0\% under the overlap-dependent penalty (three seeds) and of 11.6\%--13.0\% under the constant penalty. On the map over the congestion probability of one link and the penalty, 15 of the 80 scenarios exceed 5\% under the overlap-dependent penalty, against none under the constant penalty (maximum 4.20\%). The overlap-dependent penalty therefore enlarges the failure region, but it does not create it.
+
+The overlap-aware threshold reduces the loss in the stress test (mean gap from 0.74\% to 0.30\%, maximum from 4.59\% to 1.15\%, and no failure at the 2\% tolerance against 12 for the static threshold) and on most of the map (6 scenarios above 5\% against 15). It does not remove the failures at the largest penalty, where in two of the three seeds its gap equals that of the static threshold. Since this rule has three parameters against one, part of its advantage may come from the extra tuning flexibility. On one source--destination pair of the G\'{E}ANT data, a threshold reaches the cost of greedy rerouting with about eleven times fewer switches, and never-switch costs 20.4\% more than the policy that is optimal for the estimated model at $s_0=2$. The independence assumption of the model does not hold on this traffic (mean absolute correlation 0.38), so the gaps to the estimated optimum cannot be read as in the synthetic case.
+
+With respect to the hypotheses of Section~3.7, H1 is supported inside the ranges of E1--E3, where the gap stays below the 4.29\% of criterion S1, but not in the adversarial search. H2 is partly supported, because the overlap-dependent penalty enlarges the failure region without creating it. H3 is supported in the stress test and on most of the map, but not at the largest penalty. Criterion S3 is supported only through the switching frequency, since the oscillation rate was not reported: in E4 greedy switches about five times more often than the static threshold (0.174 against 0.034 per step) at a higher cost.
+
+The conclusions rest on exact policy evaluation, which removes simulation noise, on seven automatic tests (limit cases, agreement of value iteration and policy iteration, agreement of the exact costs with Monte Carlo estimates, and the known threshold structure), and on a stress test over the link parameters. They are limited to a fixed topology of at most seven links and three paths, to three random seeds in the adversarial search, to synthetic traces and a single real pair, to thresholds tuned separately for each scenario, and to an optimal policy that observes every link while the thresholds see only the costs of the paths.
+
+Future work includes larger topologies and several flows, link states with correlation or a policy learned directly from traces, a threshold per destination to test why the static threshold fails, a hysteresis rule in the style of FlowBender~\cite{kabbani2014}, and a fair tuning budget for the static threshold.
 \begin{thebibliography}{10}
 
 \bibitem{alizadeh2014}
