@@ -16,16 +16,17 @@
 
 \title{Threshold-Based Rerouting under Path-Dependent Switching Costs in Computer Networks}
 
-% TNSM requires an ORCID at submission; affiliation/e-mail go here if needed.
-\author{ALOMAN DENISA-MARIA}
+\author{Denisa-Maria Aloman%
+\thanks{D.-M. Aloman is with the Faculty of Mathematics and Computer Science,
+Babe\c{s}-Bolyai University, Cluj-Napoca, Romania
+(e-mail: denisa.aloman@stud.ubbcluj.ro).}}
 
 \markboth{IEEE Transactions on Network and Service Management}%
 {Aloman: Threshold Rerouting with Path-Dependent Costs}
 
 \maketitle
-
 \begin{abstract}
-Practical rerouting rules move a flow only when the expected gain exceeds a threshold, but how far such rules are from the optimum, and when they fail, is rarely quantified, especially when the cost of a switch depends on how much the old and the new path share. We model the keep-or-switch decision among $k$ candidate paths as a Markov decision process with independent two-state congestion links and a switching penalty that is either constant or proportional to the fraction of links that change. Our contribution combines an overlap-dependent penalty with an exact optimal benchmark (value iteration) for a tuned static threshold and an overlap-aware threshold, and maps where the threshold fails. On small instances the static threshold stays within 1.42\% of the optimum with homogeneous links and within 4.59\% in a random stress test with heterogeneous links. An adversarial search, however, finds gaps of about 14--15\% when a link used by only one of two overlapping paths is almost always congested and the penalty is large; a map over congestion probability and penalty shows that this failure region also appears under a constant penalty. The overlap-aware rule reduces the loss over most of the map, but not at the largest penalty. A preliminary check on public G\'{E}ANT traffic matrices shows that a threshold matches greedy rerouting with about eleven times fewer switches, while the independence assumption of the model fails on real traffic.
+Practical rerouting rules move a flow only when the expected gain exceeds a threshold, but how far such rules are from the optimum, and why they fail, is rarely quantified, especially when the switching cost depends on how much the old and new paths share. We model the keep-or-switch decision among $k$ candidate paths as a Markov decision process with independent two-state congestion links and a switching penalty that is either constant or proportional to the fraction of links that change. A tuned static threshold and an overlap-aware threshold, whose value grows with the penalty of the specific move, are compared with the exact optimum computed by value iteration. The static threshold stays within 4.59\% of the optimum on random small instances, but an adversarial search finds gaps of 11.6--15.0\%. Failure occurs when one of two overlapping paths contains an almost always congested link and the penalty is large, a case a single threshold cannot separate from short-lived advantages. The overlap-aware threshold reduces the loss under the overlap-dependent penalty to at most 2.4\%, but only when tuned on a sufficiently fine grid; under a constant penalty it does not help. On public G\'{E}ANT traffic, thresholds cut the number of switches about eleven times relative to greedy rerouting at similar cost, although the link-independence assumption does not hold.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -47,19 +48,19 @@ Markov decision processes give such an optimum. Anjali et al.~\cite{anjali2002} 
 
 We model the keep-or-switch decision among $k$ paths as an MDP with independent two-state congestion links and a switching penalty proportional to the fraction of links that change. The optimum is computed exactly and compared with never-switch, greedy, a static threshold and an overlap-aware threshold. Instead of testing a few scenarios, we search for the scenarios in which the thresholds lose most.
 
-The study answers four research questions:
-\begin{itemize}
-  \item \textbf{RQ1:} how close is a tuned static threshold to the optimum, under a constant and an overlap-dependent penalty?
-  \item \textbf{RQ2:} under which conditions does it fail (gap above 2\% or 5\%)?
-  \item \textbf{RQ3:} does an overlap-aware threshold repair these failures?
-  \item \textbf{RQ4:} do the conclusions hold on measured traffic (G\'{E}ANT~\cite{uhlig2006}), in a preliminary check?
-\end{itemize}
+The study addresses four questions. First, how close a tuned static
+threshold is to the optimum, under a constant and under an
+overlap-dependent penalty. Second, under which conditions it fails,
+that is, when its gap exceeds 2\% or 5\%. Third, whether an
+overlap-aware threshold repairs these failures. Fourth, whether the
+conclusions hold, in a preliminary check, on measured traffic
+(G\'{E}ANT~\cite{uhlig2006}).
 
 The new results are:
 \begin{itemize}
   \item on small instances the static threshold is within 1.42\% of the optimum (homogeneous links) and 4.59\% (random heterogeneous links);
   \item an adversarial search finds gaps of about 14--15\% when a link used by only one of two overlapping paths is almost always congested and the penalty is large; this also happens under a constant penalty;
-  \item the overlap-aware threshold reduces the loss on most of the failure map, but not at the largest penalty; on G\'{E}ANT a threshold matches greedy with about eleven times fewer switches, but link independence does not hold.
+  \item the overlap-aware threshold reduces the loss to at most 2.4\% when tuned on a fine grid, but on the first grid it does not help at the largest penalty; on G\'{E}ANT a threshold matches greedy with about eleven times fewer switches, but link independence does not hold.
 \end{itemize}
 
 The results are limited to small instances, one topology, a few seeds and one real pair. Section~\ref{sec:related-work} reviews related work, Section~\ref{sec:model} defines the model and the experiments, Section~\ref{sec:case-study} gives the case study and its discussion, and Section~5 concludes.
@@ -196,6 +197,11 @@ For a state $(i,x)$ let $j^*(i,x)$ be the currently cheapest path, $j^*(i,x) \in
   \item Overlap-aware threshold (OA, parameters $\theta_0$, $\alpha$): switch to $j^*$ if $g > \theta_0 + \alpha \cdot s(i,j^*)$. For $\theta_0 = 0$ and $\alpha = 1$ this is the one-step lookahead rule (it pays the penalty only if it is recovered immediately), related to the least one-step cost policy of Anjali et al.~\cite{anjali2002}.
 \end{itemize}
 For TH and OA the parameters are tuned on a grid separately for every scenario, choosing the values that minimize $\Phi(\mu)$: $\theta \in \{0, 0.25, \dots, 3\}$, $\theta_0 \in \{0, 0.5, \dots, 2\}$ and $\alpha \in \{0, 0.5, 1, 1.5, 2\}$. This gives the best case for each family, so a bad result of a threshold policy comes from the structure of the rule and not from a poor choice of parameters.
+
+Since the first grid contains no $\alpha=0.25$, which turns out to be
+the value needed in the failure scenarios, OA is also tuned on a finer
+grid, $\theta_0\in\{0,0.25,\dots,2\}$ and $\alpha\in\{0,0.125,\dots,2\}$
+(153 members); results are reported for both grids.
 
 Two remarks limit how the results can be read. First, OA with $\alpha = 0$ is TH, so the OA family contains the TH family and OA can never be worse than TH on a grid that includes these values; the comparison is between a family with two parameters and one with one. Second, because path costs are integers, the gain $g$ takes only the values $0, 1, 2, 3$ on the instances used, so TH has at most four distinct members. Rules that need a memory, such as the hysteresis of FlowBender~\cite{kabbani2014}, require a counter in the state and are not part of this study.
 
@@ -543,6 +549,13 @@ local search to the four worst scenarios.
 The largest TH gap found is $14.57\%$. In the same scenario, OA
 reduces the gap to $1.84\%$.
 
+This holds for one of the three seeds only. In the other two, OA on
+the first grid has the same gap as TH ($14.95\%$ and $14.29\%$),
+because the value $\alpha=0.25$ is not on the grid. On the fine grid
+the OA gaps are $1.85\%$, $2.30\%$ and $2.36\%$, against $14.55\%$,
+$14.96\%$ and $14.28\%$ for TH. Under the constant penalty the same
+search gives gaps of $11.6\%$--$13.0\%$ for TH.
+
 The difficult cases have an asymmetric structure: link $c$,
 which belongs only to $P_1$, has a high congestion probability
 (close to $0.94$), while link $d$, which belongs only to $P_2$,
@@ -569,6 +582,10 @@ For TH, 15 of the 80 scenarios have a gap above $5\%$, and
 37 have a gap above $2\%$. For OA, the corresponding counts
 are 6 and 8. At low switching penalties,
 $s_0/\delta\leq1$, both policies have gaps below $0.1\%$.
+
+With OA tuned on the fine grid, the maximum gap is $2.10\%$, no
+scenario exceeds $5\%$ and 4 exceed $2\%$, so the failures of the
+first grid come from the tuning grid and not from the form of the rule.
 
 The failure region is therefore concentrated in scenarios with
 high switching penalties and asymmetric congestion probabilities.
@@ -716,7 +733,22 @@ On small instances the tuned static threshold is close to the optimum. With two 
 
 The threshold fails, however, when the switching penalty is large ($s_0/\delta$ between 3.5 and 4) and the congestion probabilities of the links that distinguish two overlapping paths differ strongly. The adversarial search found gaps of 14.3\%--15.0\% under the overlap-dependent penalty (three seeds) and of 11.6\%--13.0\% under the constant penalty. On the map over the congestion probability of one link and the penalty, 15 of the 80 scenarios exceed 5\% under the overlap-dependent penalty, against none under the constant penalty (maximum 4.20\%). The overlap-dependent penalty therefore enlarges the failure region, but it does not create it.
 
-The overlap-aware threshold reduces the loss in the stress test (mean gap from 0.74\% to 0.30\%, maximum from 4.59\% to 1.15\%, and no failure at the 2\% tolerance against 12 for the static threshold) and on most of the map (6 scenarios above 5\% against 15). It does not remove the failures at the largest penalty, where in two of the three seeds its gap equals that of the static threshold. Since this rule has three parameters against one, part of its advantage may come from the extra tuning flexibility. On one source--destination pair of the G\'{E}ANT data, a threshold reaches the cost of greedy rerouting with about eleven times fewer switches, and never-switch costs 20.4\% more than the policy that is optimal for the estimated model at $s_0=2$. The independence assumption of the model does not hold on this traffic (mean absolute correlation 0.38), so the gaps to the estimated optimum cannot be read as in the synthetic case.
+The overlap-aware threshold reduces the loss in the stress test (mean gap from 0.74\% to 0.30\%, maximum from 4.59\% to 1.15\%, and no failure at the 2\% tolerance against 12 for the static threshold) and on most of the map (6 scenarios above 5\% against 15 on the first grid, none on the fine
+grid). On the first grid it does not remove the failures at the largest
+penalty, where in two of the three seeds its gap equals that of the
+static threshold; on the fine grid its gap is at most 2.4\% in all three. Since this rule has three parameters against one, part of its advantage may come from the extra tuning flexibility. On one source--destination pair of the G\'{E}ANT data, a threshold reaches the cost of greedy rerouting with about eleven times fewer switches, and never-switch costs 20.4\% more than the policy that is optimal for the estimated model at $s_0=2$. The independence assumption of the model does not hold on this traffic (mean absolute correlation 0.38), so the gaps to the estimated optimum cannot be read as in the synthetic case.
+
+Regarding the research questions of Section~1: (i) a tuned static
+threshold is close to the optimum on small instances, within 1.42\% on
+the homogeneous grid and 4.59\% in the stress test, and optimal for two
+paths with a constant penalty; (ii) it fails when the penalty is large
+and the congestion probabilities of the links that distinguish two
+overlapping paths differ strongly, with gaps of 11.6\%--15.0\% in the
+adversarial search; (iii) the overlap-aware threshold repairs most of
+these failures under the overlap-dependent penalty, but not at the
+largest penalty; (iv) on measured G\'{E}ANT traffic a threshold matches
+greedy rerouting with far fewer switches, but the independence
+assumption does not hold, so this answer is only preliminary.
 
 With respect to the hypotheses of Section~3.7, H1 is supported inside the ranges of E1--E3, where the gap stays below the 4.29\% of criterion S1, but not in the adversarial search. H2 is partly supported, because the overlap-dependent penalty enlarges the failure region without creating it. H3 is supported in the stress test and on most of the map, but not at the largest penalty. Criterion S3 is supported only through the switching frequency, since the oscillation rate was not reported: in E4 greedy switches about five times more often than the static threshold (0.174 against 0.034 per step) at a higher cost.
 
