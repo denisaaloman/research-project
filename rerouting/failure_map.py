@@ -14,6 +14,8 @@ gamma = 0.95
 thetas = np.arange(0, 3.01, 0.25)
 th0s = np.arange(0, 2.01, 0.5)
 alphas = [0.0, 0.5, 1.0, 1.5, 2.0]
+th0s_f = np.arange(0, 2.01, 0.25)          # fine grid of OA: the first grid has no alpha = 0.25
+alphas_f = np.arange(0, 2.01, 0.125)
 inst = md.make_instance([[0, 1, 2], [0, 1, 3], [4, 5, 6]])
 m, cc = inst["m"], inst["cc"]
 pcs = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
@@ -32,7 +34,8 @@ def cell(job):
     jo = md.cost_of(vv, mu)
     jt, _, _ = md.best_threshold(cc, px, s, gamma, mu, thetas)
     j2, _, _ = md.best_threshold(cc, px, s, gamma, mu, th0s, alphas)
-    return 100 * (jt - jo) / jo, 100 * (j2 - jo) / jo
+    j3, _, _ = md.best_threshold(cc, px, s, gamma, mu, th0s_f, alphas_f)
+    return 100 * (jt - jo) / jo, 100 * (j2 - jo) / jo, 100 * (j3 - jo) / jo
 
 
 def heat(ax, g, title):
@@ -62,19 +65,22 @@ if __name__ == "__main__":
         r = P.map(cell, [(pc, s0, a.model) for s0 in s0s for pc in pcs])
     gt = np.array([x[0] for x in r]).reshape(len(s0s), len(pcs))
     go = np.array([x[1] for x in r]).reshape(len(s0s), len(pcs))
+    gf = np.array([x[2] for x in r]).reshape(len(s0s), len(pcs))
     os.makedirs(os.path.join(here, "results"), exist_ok=True)
     with open(os.path.join(here, "results", "failure_map_%s.csv" % a.model), "w") as f:
-        f.write("model,pi_c,s0,gap_th_pct,gap_oa_pct\n")
+        f.write("model,pi_c,s0,gap_th_pct,gap_oa_pct,gap_oa_fine_pct\n")
         for i, s0 in enumerate(s0s):
             for j, pc in enumerate(pcs):
-                f.write("%s,%.2f,%.2f,%.3f,%.3f\n" % (a.model, pc, s0, gt[i, j], go[i, j]))
+                f.write("%s,%.2f,%.2f,%.3f,%.3f,%.3f\n" % (a.model, pc, s0, gt[i, j], go[i, j], gf[i, j]))
     print("%s: TH max %.2f%%, >5%%: %d/%d, >2%%: %d | OA max %.2f%%, >5%%: %d, >2%%: %d" % (
         a.model, gt.max(), (gt > 5).sum(), gt.size, (gt > 2).sum(), go.max(), (go > 5).sum(), (go > 2).sum()))
+    print("OA fine grid: max %.2f%%, >5%%: %d, >2%%: %d" % (gf.max(), (gf > 5).sum(), (gf > 2).sum()))
     if a.model == "overlap":
-        fig, axs = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
+        fig, axs = plt.subplots(1, 3, figsize=(15.5, 4.4), sharey=True)
         heat(axs[0], gt, "Static threshold")
-        heat(axs[1], go, "Overlap-aware threshold")
-        axs[1].set_ylabel("")
+        heat(axs[1], go, "Overlap-aware threshold, first grid")
+        heat(axs[2], gf, "Overlap-aware threshold, fine grid")
+        axs[1].set_ylabel(""); axs[2].set_ylabel("")
         fig.suptitle(r"Gap to the optimum (%), overlap penalty; $\pi_d = 0.1$, other links $\pi = 0.3$, $\rho = 0.5$"
                      "\ncontours: 1% (dotted), 2% (dashed), 5% (solid)", fontsize=9)
         fig.tight_layout()
