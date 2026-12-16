@@ -1,3 +1,11 @@
+% ---------------------------------------------------------------------
+% Journal choice (for the cover note required by the lab, not part of the paper):
+% IEEE Transactions on Network and Service Management (TNSM). The scope covers the management
+% of networks and services, including policies, performance evaluation and optimization, and the
+% journal accepts theoretical and applied contributions. The article studies a network-management
+% decision (when to move a flow to another path) with an explicit reconfiguration cost, combining a
+% formal model (MDP) with a numerical evaluation on public traffic data.
+% ---------------------------------------------------------------------
 \documentclass[journal]{IEEEtran}
 
 \usepackage{amsmath}
@@ -25,8 +33,9 @@ Babe\c{s}-Bolyai University, Cluj-Napoca, Romania
 {Aloman: Threshold Rerouting with Path-Dependent Costs}
 
 \maketitle
+
 \begin{abstract}
-Practical rerouting rules move a flow only when the expected gain exceeds a threshold, but how far such rules are from the optimum, and why they fail, is rarely quantified, especially when the switching cost depends on how much the old and new paths share. We model the keep-or-switch decision among $k$ candidate paths as a Markov decision process with independent two-state congestion links and a switching penalty that is either constant or proportional to the fraction of links that change. A tuned static threshold and an overlap-aware threshold, whose value grows with the penalty of the specific move, are compared with the exact optimum computed by value iteration. The static threshold stays within 4.59\% of the optimum on random small instances, but an adversarial search finds gaps of 11.6--15.0\%. Failure occurs when one of two overlapping paths contains an almost always congested link and the penalty is large, a case a single threshold cannot separate from short-lived advantages. The overlap-aware threshold reduces the loss under the overlap-dependent penalty to at most 2.4\%, but only when tuned on a sufficiently fine grid; under a constant penalty it does not help. On public G\'{E}ANT traffic, thresholds cut the number of switches about eleven times relative to greedy rerouting at similar cost, although the link-independence assumption does not hold.
+Practical rerouting rules move a flow only when the expected gain exceeds a threshold, but how far such rules are from the optimum, and why they fail, is rarely quantified, especially when the switching cost depends on path overlap. The keep-or-switch decision among $k$ paths is modeled as a Markov decision process with independent two-state congestion links and a switching penalty that is constant or proportional to the fraction of links that change. Static and overlap-aware thresholds are compared with the exact optimum from value iteration. The static threshold stays within 4.59\% of the optimum on random small instances, but an adversarial search finds gaps of 11.6--15.0\%. Failure occurs when one of two overlapping paths contains an almost always congested link and the penalty is large, because a single threshold cannot separate lasting from short-lived advantages. The overlap-aware threshold reduces the loss under the overlap-dependent penalty to at most 2.4\%, but only on a sufficiently fine parameter grid; under a constant penalty it does not help. On one source--destination pair of G\'{E}ANT traffic, thresholds cut the number of switches about eleven times relative to greedy rerouting at similar cost, although link independence does not hold.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -35,6 +44,7 @@ rerouting, switching cost, Markov decision process, threshold policy, path overl
 
 \footnotetext{\textit{CCS Concepts:} Networks [Network protocols]: Routing protocols; Networks [Network performance evaluation]: Network performance modeling; Mathematics of computing [Probability and statistics]: Stochastic processes--Markov processes.\\
 \textit{MSC 2020:} 90C40, 90B18, 68M10.}
+
 
 
 \section{Introduction}
@@ -46,79 +56,55 @@ This makes the decision a trade-off. A controller that always moves to the cheap
 
 Markov decision processes give such an optimum. Anjali et al.~\cite{anjali2002} and Hamouda~\cite{hamouda2020} show that the optimal policy has a threshold structure, and Hamouda reports that a threshold heuristic loses 1.40\% of the optimum on average and 4.29\% at most. Ni{\~n}o-Mora~\cite{ninomora2008} reports a gap below about 0.3\% for an index policy with switching costs. In these works the switching cost is constant or independent of the route. In a real network it depends on the route: moving between paths that share links changes fewer links than moving to a disjoint path, which is the overhead counted by Kikuchi et al.~\cite{kikuchi2025}. The open problem is how close a threshold is to the optimum in this case, and where it fails.
 
-We model the keep-or-switch decision among $k$ paths as an MDP with independent two-state congestion links and a switching penalty proportional to the fraction of links that change. The optimum is computed exactly and compared with never-switch, greedy, a static threshold and an overlap-aware threshold. Instead of testing a few scenarios, we search for the scenarios in which the thresholds lose most.
+This paper models the keep-or-switch decision among $k$ paths as a Markov decision process with independent two-state congestion links and a switching penalty proportional to the fraction of links that change. The optimum is computed exactly and compared with never-switch, greedy, a static threshold and an overlap-aware threshold. Instead of testing a few scenarios, the study searches for the scenarios in which the thresholds lose most.
 
-The study addresses four questions. First, how close a tuned static
-threshold is to the optimum, under a constant and under an
-overlap-dependent penalty. Second, under which conditions it fails,
-that is, when its gap exceeds 2\% or 5\%. Third, whether an
-overlap-aware threshold repairs these failures. Fourth, whether the
-conclusions hold, in a preliminary check, on measured traffic
-(G\'{E}ANT~\cite{uhlig2006}).
+Four questions guide the study. How close is a tuned static threshold to the optimum, under a constant and under an overlap-dependent penalty? Under which conditions does it fail, that is, when does its gap exceed 2\% or 5\%? Does an overlap-aware threshold repair these failures? Do the conclusions hold on measured traffic from G\'{E}ANT~\cite{uhlig2006}, in a preliminary check?
 
-The new results are:
+The main contributions are:
 \begin{itemize}
-  \item on small instances the static threshold is within 1.42\% of the optimum (homogeneous links) and 4.59\% (random heterogeneous links);
-  \item an adversarial search finds gaps of about 14--15\% when a link used by only one of two overlapping paths is almost always congested and the penalty is large; this also happens under a constant penalty;
-  \item the overlap-aware threshold reduces the loss to at most 2.4\% when tuned on a fine grid, but on the first grid it does not help at the largest penalty; on G\'{E}ANT a threshold matches greedy with about eleven times fewer switches, but link independence does not hold.
+  \item an exact benchmark for the keep-or-switch decision with an overlap-dependent penalty, against which a static and an overlap-aware threshold are measured without simulation noise;
+  \item a search for failures instead of average gaps: the static threshold is within 1.42\% of the optimum on a regular grid and 4.59\% in a random stress test, but an adversarial search finds gaps of 14.3--15.0\% under the overlap-dependent penalty and 11.6--13.0\% under a constant penalty, when a link used by only one of two overlapping paths is almost always congested and the penalty is large;
+  \item the observation that the overlap-aware threshold reduces the loss to at most 2.4\% when tuned on a fine grid, whereas on a coarser grid it fails at the largest penalty, which shows how a tuning grid can hide a repair;
+  \item a preliminary trace-driven check on public G\'{E}ANT matrices, where thresholds switch far less than greedy rerouting at similar cost, while the independence assumption of the model does not hold.
 \end{itemize}
 
-The results are limited to small instances, one topology, a few seeds and one real pair. Section~\ref{sec:related-work} reviews related work, Section~\ref{sec:model} defines the model and the experiments, Section~\ref{sec:case-study} gives the case study and its discussion, and Section~5 concludes.
+The results are limited to small instances, one topology, a few seeds and a small number of real source--destination pairs. Section~\ref{sec:related-work} reviews related work, Section~\ref{sec:model} defines the model, the policies and the original aspects of the approach, Section~\ref{sec:design} presents the data, the experiments and a small worked example, Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses them, and Section~\ref{sec:conclusions} concludes and outlines future work.
+
+
 \section{Related Work}
 \label{sec:related-work}
 
 \subsection{Threshold-Based Routing Policies}
 
-Anjali et al. \cite{anjali2002} formulate the MPLS label-switched path setup and re-dimensioning problem as a continuous-time Markov decision process. They show that, under certain conditions, the optimal policy has a threshold structure: a path or LSP configuration is changed when the observed traffic load crosses a certain threshold. To reduce the computational cost of determining the optimal policy, they also propose a sub-optimal least one-step cost policy. Their approach additionally uses filtering to avoid unnecessary changes caused by temporary traffic variations.
+Anjali et al.~\cite{anjali2002} formulate the MPLS label-switched path setup and re-dimensioning problem as a continuous-time Markov decision process. They show that, under certain conditions, the optimal policy has a threshold structure: a path or LSP configuration is changed when the observed traffic load crosses a certain threshold. To reduce the computational cost of determining the optimal policy, they also propose a sub-optimal least one-step cost policy, and they use filtering to avoid unnecessary changes caused by temporary traffic variations.
 
-Hamouda \cite{hamouda2020} studies admission and routing control in resource-constrained networks using a Markov decision process. The optimal policy is shown to have a state-dependent threshold structure. Since computing the optimal policy becomes expensive as the number of flow types increases, the paper proposes a heuristic based on this structure. The heuristic achieves an average reward deviation of 1.40\% from the optimum, with a maximum deviation of 4.29\% in the reported experiments.
+Hamouda~\cite{hamouda2020} studies admission and routing control in resource-constrained networks using a Markov decision process. The optimal policy is shown to have a state-dependent threshold structure. Since computing the optimal policy becomes expensive as the number of flow types increases, the paper proposes a heuristic based on this structure, with an average reward deviation of 1.40\% from the optimum and a maximum deviation of 4.29\% in the reported experiments.
 
-The present work follows the same general principle of replacing a computationally expensive optimal decision rule with a threshold-based policy. However, it considers a different source of complexity: the cost of switching depends on the relationship between the current and candidate paths. In particular, paths sharing links incur a smaller switching cost than link-disjoint paths. The proposed overlap-aware policy incorporates this information into the switching threshold, whereas the basic threshold policy uses a single threshold.
-
-The comparison focuses on the optimality gap of the threshold policies and their switching behaviour. The results are expected to be close to the optimum in the two-path, constant-penalty setting, where the threshold structure is already established in the literature. For overlapping paths, the overlap-aware policy is expected to reduce the optimality gap compared with a threshold that ignores path similarity.
+The present work follows the same principle of replacing an expensive optimal decision rule with a threshold policy, but it considers a different source of complexity: the cost of switching depends on the relationship between the current and the candidate path. Paths that share links incur a smaller switching cost than link-disjoint paths. The overlap-aware policy introduced below puts this information into the threshold, whereas the basic threshold policy uses a single value. The comparison focuses on the optimality gap and on the switching behaviour.
 
 \subsection{Adaptive Multipath Routing}
 
-Kabbani et al. \cite{kabbani2014} propose FlowBender, a flow-level adaptive routing mechanism for datacenter networks. Instead of relying exclusively on static flow-to-path assignments, FlowBender uses end-host-driven rehashing to move flows when congestion is detected. The approach aims to improve latency and throughput while avoiding excessive packet reordering.
+Kabbani et al.~\cite{kabbani2014} propose FlowBender, a flow-level adaptive routing mechanism for datacenter networks. Instead of relying exclusively on static flow-to-path assignments, FlowBender uses end-host-driven rehashing to move flows when congestion is detected, with the aim of improving latency and throughput while avoiding excessive packet reordering.
 
-Both FlowBender and the present work address the problem of adapting path assignments to changing network conditions. Their mechanisms and objectives, however, are different. FlowBender is designed as a practical datacenter load-balancing mechanism and evaluates performance mainly through latency and throughput. The present work studies a sequential routing decision problem in which switching itself has an explicit cost. It therefore evaluates not only the resulting routing cost, but also the frequency of path changes and the extent to which switching decisions are reversed.
-
-Consequently, FlowBender provides a related adaptive-routing reference, but its reported performance cannot be directly compared numerically with the optimality gaps in this work.
+Both FlowBender and the present work adapt path assignments to changing network conditions, but the mechanisms and objectives differ. FlowBender is a practical datacenter load-balancing mechanism evaluated through latency and throughput. The present work studies a sequential decision problem in which switching has an explicit cost, and evaluates the routing cost, the frequency of path changes and the extent to which decisions are reversed. The performance reported for FlowBender therefore cannot be compared numerically with the optimality gaps given here.
 
 \subsection{Switching Costs in Sequential Decision Problems}
 
-Switching penalties have also been studied in Markov decision and restless bandit models. For example, Niño-Mora \cite{ninomora2008} studies index policies for projects with switching costs and develops computational methods for evaluating such policies. This line of work is relevant because it treats switching as part of the decision-making objective rather than as a negligible implementation detail.
+Switching penalties have also been studied in Markov decision and restless bandit models. Ni{\~n}o-Mora~\cite{ninomora2008} studies index policies for projects with switching costs and develops computational methods for evaluating them. Bandit problems with switching penalties~\cite{asawa1996} and the relation between switching costs and index policies~\cite{banks1994} show how a cost of changing the active option alters the structure of optimal policies. This line of work treats switching as part of the objective rather than as a negligible implementation detail. The difference here is that the cost is path-dependent: moving between two paths costs more the fewer links they share, which matters when several candidate routes overlap.
 
-The distinction in the present work is that switching costs are path-dependent: the cost of moving between two paths depends on how many links they share. This structure is particularly relevant when several candidate routes overlap. The proposed overlap-aware policy uses this relationship to distinguish between switching to a similar path and switching to a disjoint one.
+\subsection{Load Balancing and Traffic Engineering}
+
+CONGA~\cite{alizadeh2014} balances load across paths in datacenter fabrics using congestion feedback. The optimization of link weights~\cite{fortz2000} and of routing under changing or uncertain traffic demands~\cite{applegate2003} address the same question of how to cope with variable traffic, but in the planning phase and without a per-flow switching cost. Levering et al.~\cite{levering2022} propose a framework for dynamic routing under stochastically varying conditions. None of these works compares a simple threshold rule with an exact optimum when the cost of a switch depends on the overlap of the two routes.
 
 \subsection{Real-World Traffic Data}
 
-For the real-data evaluation, this work uses the GÉANT traffic-matrix dataset introduced by Uhlig et al. \cite{uhlig2006}. The dataset contains traffic matrices collected at 15-minute intervals over several months and was published to support the analysis of real network traffic and the evaluation of intradomain traffic-engineering methods.
+For the real-data evaluation, the G\'{E}ANT traffic-matrix dataset introduced by Uhlig et al.~\cite{uhlig2006} is used. It contains traffic matrices collected at 15-minute intervals over several months and was published to support the analysis of real network traffic and the evaluation of intradomain traffic-engineering methods. Using it provides a publicly documented source of traffic instead of relying only on synthetic traces. However, the anonymized topology does not provide the link capacities and the original IGP weights, so the G\'{E}ANT experiment is a preliminary trace-driven check and not a reproduction of the routing decisions of the original network.
 
-Using GÉANT provides a publicly documented source of network traffic rather than relying exclusively on synthetically generated traces. In this work, traffic measurements are mapped to link-level congestion states, which are then used to estimate the transition parameters of the routing model. The resulting policies are evaluated on a held-out portion of the trace.
 
-This evaluation is complementary to the synthetic experiments: it examines whether the proposed policies behave similarly when driven by measured traffic. However, the anonymized topology does not provide all information required for an exact reconstruction of the original routing environment. In particular, the link capacities and original IGP weights are unavailable in the topology used here. Therefore, the GÉANT experiment is treated as a preliminary trace-driven validation, not as a direct reproduction of the original network's routing decisions.
-
-\subsection{Expected Results}
-
-The comparison with existing work is organized around the following aspects:
-
-\begin{itemize}
-    \item \textbf{Optimality gap:} compared with the MDP-based threshold heuristics of Anjali et al. and Hamouda. The two-path, constant-penalty experiments are expected to reproduce the threshold behaviour reported in the literature. For overlapping paths, the overlap-aware policy is expected to reduce the gap relative to the basic threshold policy.
-    
-    \item \textbf{Switching frequency and oscillation:} evaluated to quantify the stability of routing decisions. These metrics complement the cost-based evaluation by showing whether a policy achieves a low cost through frequent path changes or avoids unnecessary reversals.
-    
-    \item \textbf{Adaptation to congestion:} compared conceptually with adaptive multipath routing approaches such as FlowBender. Both approaches react to changing network conditions, but the present work explicitly accounts for path-dependent switching costs.
-    
-    \item \textbf{Trace-driven performance:} evaluated using the GÉANT dataset. The main metrics are average routing cost and switching frequency on held-out traffic intervals. These results provide evidence about the behaviour of the policies on measured traffic, although they are not directly comparable with the latency and throughput results reported by FlowBender.
-\end{itemize}
-
-Overall, the main contribution relative to the cited approaches is the explicit modelling of path overlap in switching costs and the evaluation of a threshold policy that uses this information. The experiments investigate when a conventional threshold is sufficient and when accounting for path similarity improves the decision quality.
-
-\section{Modeling of the Experimental Part}
+\section{Model and Proposed Approach}
 \label{sec:model}
 
-This chapter defines the model on which all experiments are run: the network, the stochastic process of the path costs, the switching penalty, the decision problem, the policies that are compared, the metrics, the data, and the way the implementation is validated. Only the experiments that were actually run are described, and their results are in Section~4.
+This section defines the model on which all experiments are run: the network, the stochastic process of the link states, the switching penalty, the decision problem, the policies that are compared and the metrics. It ends with a summary of what is original.
 
 \subsection{Network and Candidate Paths}
 
@@ -131,7 +117,9 @@ The overlap between two paths is measured with the Jaccard index:
 \end{equation}
 so $J = 1$ for identical paths and $J = 0$ for link-disjoint paths.
 
-\subsection{Stochastic Model of Path Costs}
+Two instances are used. Instance A has two link-disjoint paths, $P_1=\{a_1,a_2\}$ and $P_2=\{b_1,b_2\}$ ($m=4$). Instance B has three paths, $P_1=\{a,b,c\}$, $P_2=\{a,b,d\}$ and $P_3=\{e,f,g\}$ ($m=7$): $P_1$ and $P_2$ share the links $a$ and $b$ and differ in $c$ (used only by $P_1$) and $d$ (used only by $P_2$), and $P_3$ is disjoint from both.
+
+\subsection{Stochastic Model of Link States and Path Costs}
 
 Each link $e \in E'$ has a congestion state $x_e(t) \in \{0, 1\}$, where $0$ means free and $1$ means congested. The states of the links are independent two-state Markov chains. Link $e$ has the transition probabilities
 \begin{equation}
@@ -143,7 +131,7 @@ Each link $e \in E'$ has a congestion state $x_e(t) \in \{0, 1\}$, where $0$ mea
 \end{equation}
 The stationary probability of congestion is $\pi_e = p_e/(p_e+q_e)$. The speed at which the state changes is controlled by the second eigenvalue of the chain, $\rho_e = 1 - p_e - q_e$: a value close to $1$ means slowly changing (autocorrelated) states, and a value close to $0$ or negative means fast fluctuations. The chain is specified by $(\pi_e, \rho_e)$ through $p_e = \pi_e (1-\rho_e)$ and $q_e = (1-\pi_e)(1-\rho_e)$. These are valid probabilities if and only if $\rho_e \ge 1 - 1/\max(\pi_e, 1-\pi_e)$. For $\pi_e = 0.3$ this means $\rho_e \ge -0.43$, so the smallest persistence used in the grid experiments is $-0.4$.
 
-In the grid experiments all links have the same $(\pi, \rho)$, and $\pi$ is kept fixed while $\rho$ is varied, so that the two effects are not mixed. In the stress test and in the traces the links have different parameters (Section~3.8).
+In the grid experiments all links have the same $(\pi, \rho)$, and $\pi$ is kept fixed while $\rho$ is varied, so that the two effects are not mixed. In the stress test, the adversarial search and the traces the links have different parameters.
 
 The cost of a link is $c_e(x) = c^0 + \delta x$, where $c^0$ is the free-flow cost and $\delta > 0$ is the congestion penalty; in all experiments $c^0 = \delta = 1$. The cost of a path is the sum of its link costs:
 \begin{equation}
@@ -153,7 +141,7 @@ The cost of a link is $c_e(x) = c^0 + \delta x$, where $c^0$ is the free-flow co
 \end{split}
   \label{eq:pathcost}
 \end{equation}
-Since $c^0 = \delta = 1$, all path costs are integers. This has a consequence for threshold rules (Section~3.5): the cost difference between two paths takes only a few values, so a threshold has only a few distinct effective settings.
+Since $c^0 = \delta = 1$, all path costs are integers, so the cost difference between two paths takes only a few values and a threshold has only a few distinct effective settings.
 
 \subsection{Path-Switching Penalty}
 
@@ -162,7 +150,7 @@ When the flow moves from path $P_i$ to path $P_j$, a one-time penalty $s(i,j)$ i
   \item Constant penalty (M1): $s(i,j) = s_0$ for all $i \neq j$.
   \item Overlap-based penalty (M2): $s(i,j) = s_0 \cdot (1 - J(P_i, P_j))$.
 \end{itemize}
-In M2 the penalty is proportional to the fraction of links that change, in the spirit of the reconfiguration overhead counted in changed links by Kikuchi et al.\ \cite{kikuchi2025}. Switching between similar paths is cheap, and switching between disjoint paths costs the full $s_0$. For link-disjoint paths the two models coincide. Because $1 - J \le 1$, the mean penalty of M2 is not larger than that of M1 for the same $s_0$, so a difference between the models mixes the effect of the structure with the effect of the size of the penalty.
+In M2 the penalty is proportional to the fraction of links that change, in the spirit of the reconfiguration overhead counted in changed links by Kikuchi et al.~\cite{kikuchi2025}. Switching between similar paths is cheap, and switching between disjoint paths costs the full $s_0$. For link-disjoint paths the two models coincide. On instance B, $J(P_1,P_2)=2/4$, so $s(1,2)=s_0/2$ and $s(1,3)=s(2,3)=s_0$ under M2. Because $1 - J \le 1$, the mean penalty of M2 is not larger than that of M1 for the same $s_0$, so a difference between the models mixes the effect of the structure with the effect of the size of the penalty.
 
 \subsection{Decision Problem as a Markov Decision Process}
 
@@ -187,25 +175,22 @@ The operator on the right-hand side is a $\gamma$-contraction in the sup norm, s
 The initial state is drawn from a distribution $\mu$: the initial path $i_0$ is the path with the fewest links (ties: lowest index), and $x$ follows the stationary distribution of the chains. The performance of a policy with value function $V$ is $\Phi(\mu) = \sum_{z} \mu(z)\, V(z)$.
 
 \subsection{Policies Compared}
+\label{sec:policies}
 
 For a state $(i,x)$ let $j^*(i,x)$ be the currently cheapest path, $j^*(i,x) \in \argmin_j C_j(x)$. If several paths have the same minimal cost, the one with the smallest switching penalty $s(i,j)$ is chosen, so $j^* = i$ whenever the current path is among the cheapest. Let $g(i,x) = C_i(x) - C_{j^*}(x) \ge 0$ be the gain of switching. The policies are:
 \begin{itemize}
   \item Optimal (OPT): the minimizer of \eqref{eq:bellman}, computed by value iteration. It is the benchmark.
-  \item Never-switch (NS): always keep the current path.
+  \item Never-switch (NS): always keep the current path. It represents static routing without reaction~\cite{hopps2000}.
   \item Greedy (GR): always move to $j^*$, ignoring the penalty.
   \item Static threshold (TH, parameter $\theta$): switch to $j^*$ if $g > \theta$, otherwise keep. It represents the rules used in practice~\cite{kikuchi2025,kabbani2014}.
   \item Overlap-aware threshold (OA, parameters $\theta_0$, $\alpha$): switch to $j^*$ if $g > \theta_0 + \alpha \cdot s(i,j^*)$. For $\theta_0 = 0$ and $\alpha = 1$ this is the one-step lookahead rule (it pays the penalty only if it is recovered immediately), related to the least one-step cost policy of Anjali et al.~\cite{anjali2002}.
 \end{itemize}
-For TH and OA the parameters are tuned on a grid separately for every scenario, choosing the values that minimize $\Phi(\mu)$: $\theta \in \{0, 0.25, \dots, 3\}$, $\theta_0 \in \{0, 0.5, \dots, 2\}$ and $\alpha \in \{0, 0.5, 1, 1.5, 2\}$. This gives the best case for each family, so a bad result of a threshold policy comes from the structure of the rule and not from a poor choice of parameters.
+For TH and OA the parameters are tuned on a grid separately for every scenario, choosing the values that minimize $\Phi(\mu)$. TH uses $\theta \in \{0, 0.25, \dots, 3\}$ (13 values). OA is tuned on two grids: a first grid with $\theta_0 \in \{0, 0.5, \dots, 2\}$ and $\alpha \in \{0, 0.5, 1, 1.5, 2\}$ (25 members), and a fine grid with $\theta_0 \in \{0, 0.25, \dots, 2\}$ and $\alpha \in \{0, 0.125, \dots, 2\}$ (153 members). The fine grid was introduced because the first grid contains no $\alpha=0.25$, which turns out to be the value needed in the failure scenarios of Section~\ref{sec:results}; both are reported. Tuning gives the best case for each family, so a bad result of a threshold policy comes from the structure of the rule and not from a poor choice of parameters.
 
-Since the first grid contains no $\alpha=0.25$, which turns out to be
-the value needed in the failure scenarios, OA is also tuned on a finer
-grid, $\theta_0\in\{0,0.25,\dots,2\}$ and $\alpha\in\{0,0.125,\dots,2\}$
-(153 members); results are reported for both grids.
-
-Two remarks limit how the results can be read. First, OA with $\alpha = 0$ is TH, so the OA family contains the TH family and OA can never be worse than TH on a grid that includes these values; the comparison is between a family with two parameters and one with one. Second, because path costs are integers, the gain $g$ takes only the values $0, 1, 2, 3$ on the instances used, so TH has at most four distinct members. Rules that need a memory, such as the hysteresis of FlowBender~\cite{kabbani2014}, require a counter in the state and are not part of this study.
+Three remarks limit how the results can be read. First, OA with $\alpha = 0$ is TH, so the OA family contains the TH family and OA can never be worse than TH on a grid that includes these values; the comparison is between a family with two parameters and one with one, and the fine grid gives OA many more members than TH. Second, because path costs are integers, the gain $g$ takes only the values $0, 1, 2, 3$ on the instances used, so TH has at most four distinct members. Third, OPT observes every link, while TH and OA see only the costs of the paths, so the gap measures the loss of the rule together with the loss of information. Rules that need a memory, such as the hysteresis of FlowBender~\cite{kabbani2014}, require a counter in the state and are not part of this study.
 
 \subsection{Evaluation Metrics}
+\label{sec:metrics}
 
 For a stationary policy $\sigma$, the value function is computed exactly by policy evaluation, by solving the linear system:
 \begin{equation}
@@ -219,27 +204,51 @@ where $c_\sigma$ is the vector of costs under $\sigma$ and $T_\sigma$ the transi
 \begin{itemize}
   \item Optimality gap: $G(\sigma) = (\Phi^{\sigma} - \Phi^*)/\Phi^*$. The main metric.
   \item Failure: a scenario is a failure of a policy family at tolerance $\varepsilon$ if the gap of its best tuned member exceeds $\varepsilon$. Results are reported for $\varepsilon = 5\%$ and $\varepsilon = 2\%$.
-  \item Switching rate: expected number of switches per time step, measured by Monte Carlo simulation (1000 runs of 300 steps).
-  \item Oscillation rate: fraction of switches that return to the path left at most $W = 5$ steps earlier, measured in the same simulation.
-  \item Average cost per step on a trace: used in the trace-driven evaluation (E4). It is not discounted, so it is not the same criterion as $\Phi$, and its gaps are close to but not equal to those of the exact evaluation.
+  \item Switching rate: number of switches per time step.
+  \item Oscillation rate: fraction of switches that return to the path left at most $W = 5$ steps earlier.
+  \item Average cost per step on a trace: used on replayed traces. It is not discounted, so it is not the same criterion as $\Phi$, and its gaps are close to but not equal to those of the exact evaluation.
 \end{itemize}
 
-\subsection{Experimental Design}
+\subsection{Original Aspects of the Approach}
+\label{sec:approach}
 
-The parameters of the experiments are the following; everything else is fixed ($c^0 = \delta = 1$, $\gamma = 0.95$).
+The approach has five steps. (1)~The keep-or-switch decision among $k$ candidate paths is an MDP whose state is the current path and the congestion vector of the links used by the candidates, with a constant or overlap-dependent penalty. (2)~The optimal policy is computed by value iteration until it is $\eta$-optimal, and the cost of any stationary policy is evaluated exactly by solving a linear system, so the gaps are free of simulation noise. (3)~Never-switch, greedy, a static threshold and an overlap-aware threshold are compared with it, with parameters tuned for every scenario. (4)~A scenario is a failure if the tuned threshold loses more than a tolerance; failures are looked for on grids and random scenarios, by an adversarial search (random scenarios followed by hill-climbing) and on a map over the congestion probability of one link and the penalty. (5)~The transition probabilities of every link are estimated from the sequence of link states, the policies are tuned on the estimated chains and replayed on a held-out part of the trace, with the same pipeline for synthetic traces and for the G\'{E}ANT matrices.
+
+What is not new: the MDP formulation, value iteration and the threshold structure of the optimal policy for two paths and a constant penalty are known~\cite{anjali2002,hamouda2020,puterman1994,bertsekas}. What is different from the works reviewed in Section~\ref{sec:related-work}:
+\begin{itemize}
+  \item \emph{Overlap-dependent penalty with an exact optimum.} The works that compare a threshold with an optimum use a switching cost that is constant or independent of the route~\cite{anjali2002,hamouda2020,ninomora2008}, and the works that count the overhead of changing routes do not compare with an optimum~\cite{kikuchi2025,kabbani2014}. Here the penalty depends on the overlap of the two paths and the benchmark is the exact optimal policy.
+  \item \emph{Where the threshold fails, not only how large the gap is.} Instead of a gap on a fixed set of cases, the study looks for the conditions in which the tuned threshold loses most.
+  \item \emph{Overlap-aware threshold.} The threshold is $\theta_0+\alpha\, s(i,j^*)$, so it depends on the penalty of the specific move; the effect of its tuning grid is part of the analysis.
+  \item \emph{Link to measured traffic.} Per-link Markov chains are estimated from the G\'{E}ANT matrices~\cite{uhlig2006}, which makes it possible to test the independence assumption of the model on real traffic.
+\end{itemize}
+
+
+\section{Experimental Validation}
+\label{sec:design}
+
+\subsection{Data}
+
+\paragraph{Synthetic data.} Three forms are used. In the grid experiments there is no data file: the chains are the same for all links and the quantities are computed exactly from the model. In the stress test the parameters $(\pi_e, \rho_e)$ of every link are drawn at random in fixed ranges, with a fixed seed. For the trace-driven evaluation, ten independent traces of 5,000 steps of the seven links of instance B are sampled with a different $\pi_e$ (between $0.10$ and $0.53$) and $\rho_e$ (between $-0.03$ and $0.93$) for every link and a fixed seed; the true parameters are saved, so that the estimation can be checked. The first five traces are the training set and the last five the test set. The probabilities are estimated from the transition counts of the training set, $\hat p_e = n_{01}/(n_{00}+n_{01})$ and $\hat q_e = n_{10}/(n_{10}+n_{11})$, where $n_{ab}$ is the number of transitions of link $e$ from state $a$ to state $b$. The traces are generated from the same family of models that is estimated, so they show that the pipeline works, and not that the model describes a real network.
+
+\paragraph{G\'{E}ANT traffic.} The traffic matrices published by Uhlig et al.~\cite{uhlig2006} are 10,772 matrices at 15-minute intervals between January and April 2005; the anonymized topology has 23 nodes and 37 links. The topology gives no link capacities or IGP weights, so all links receive unit weight and equal capacity. Every origin--destination demand is routed on a shortest path (in hops) of the whole network, and the load of a link is the sum of the demands routed on it. A link is congested in an interval when its load exceeds its own 75th percentile on the training part, so each link is congested with probability close to $0.25$ by construction. The link states therefore reflect network-wide traffic, not only the traffic of the pair under study. The series is split chronologically: the first 70\% of the intervals (7,540) are used to estimate the chains and tune the policies, and the last 30\% (3,232) for testing. The resulting binary link-state traces go through the same estimation and replay pipeline as the synthetic traces. For a pair, the candidate paths are the three shortest simple paths (in hops) whose union has at most ten links and of which at least two share a link, which keeps the exact MDP small.
+
+\subsection{Experiments}
+
+The parameters of the experiments are given in Table~\ref{tab:params}; everything else is fixed ($c^0 = \delta = 1$, $\gamma = 0.95$).
 
 \begin{table*}[!t]
   \centering
   \footnotesize
   \caption{Parameters of the experiments.}
+  \label{tab:params}
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
     \toprule
     Parameter & Values & Purpose \\
     \midrule
-    Penalty ratio $s_0/\delta$ & $0.25,\ 0.5,\ 1,\ 2,\ 4$ (grid); $0.5,\ 1,\ 2$ (stress test); $2$ (traces) & Size of the switching cost relative to the gain \\
+    Penalty ratio $s_0/\delta$ & $0.25,\ 0.5,\ 1,\ 2,\ 4$ (grid); $0.5,\ 1,\ 2$ (stress test); $2$ (synthetic traces); $2,\ 4,\ 8$ (G\'{E}ANT) & Size of the switching cost relative to the gain \\
     Persistence $\rho$ & $-0.4,\ 0,\ 0.5,\ 0.8,\ 0.95$ with $\pi = 0.3$ (grid); random per link (stress test) & Speed of the changes of the link states \\
     Penalty model & M1 (constant), M2 (overlap) & Effect of the path structure \\
-    Instance & A: $k = 2$ disjoint paths ($m = 4$); B: $k = 3$ paths, two of them sharing two links ($m = 7$) & Overlap structure \\
+    Instance & A: two disjoint paths ($m = 4$); B: three paths, two of them sharing two links ($m = 7$) & Overlap structure \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -247,138 +256,40 @@ The parameters of the experiments are the following; everything else is fixed ($
 The experiments are:
 \begin{itemize}
   \item \textbf{E1, baseline:} instance A, model M1, the 25 scenarios of the grid $(s_0/\delta, \rho)$. Measures the gap of the tuned TH, GR and NS.
-  \item \textbf{E2, penalty and persistence sweep:} instance B, the same 25 scenarios, with M1 and with M2. Measures the gap of the tuned TH under both models and the gap of OA under M2, and draws the failure maps.
+  \item \textbf{E2, penalty and persistence sweep:} instance B, the same 25 scenarios, with M1 and with M2. Measures the gap of TH under both models and of OA under M2.
   \item \textbf{E3, stress test:} instance B, 100 random scenarios (seed 1) with a different $(\pi_e, \rho_e)$ for every link, $\pi_e \in [0.1, 0.6]$ and $\rho_e \in [-0.1, 0.95]$, and $s_0 \in \{0.5, 1, 2\}$, with M1 and M2. Tests the case where the total cost of a path does not say everything about the state of the links.
-  \item \textbf{E4, trace-driven evaluation:} instance B, M2, $s_0 = 2$. The chains are estimated from training traces, the policies are tuned on the estimated chain, and they are replayed on test traces (Section~3.8).
-  \item \textbf{E5, adversarial search:} instance B, M2. 250 random scenarios with all $\pi_e \in [0.05, 0.95]$, valid $\rho_e$ and $s_0/\delta \in [0.25, 4]$, followed by local hill-climbing on the four worst. Looks for failures outside the ranges of E1--E3.
-  \item \textbf{E6, failure map over realistic parameters:} instance B, M2. Grid of 80 cells over $\pi_c$ and $s_0/\delta$, with $\pi_d = 0.1$ and the other links with $\pi = 0.3$ and $\rho = 0.5$.
+  \item \textbf{E4, trace-driven evaluation on synthetic traces:} instance B, M2, $s_0 = 2$. The chains are estimated from the training traces, the policies are tuned on the estimated chain, and they are replayed on the test traces.
+  \item \textbf{E5, adversarial search:} instance B, with M2 and with M1, three seeds each. 250 random scenarios with all $\pi_e \in [0.05, 0.95]$, valid $\rho_e$ and $s_0/\delta \in [0.25, 4]$, followed by local hill-climbing on the four worst. Looks for failures outside the ranges of E1--E3.
+  \item \textbf{E6, failure map:} instance B, with M2 and with M1. Grid of 80 cells over the congestion probability $\pi_c$ of link $c$ and $s_0/\delta$, with $\pi_d = 0.1$ and the other links with $\pi = 0.3$ and $\rho = 0.5$.
+  \item \textbf{G\'{E}ANT check:} sets of three candidate paths between pairs of G\'{E}ANT nodes, M2, $s_0 \in \{2,4,8\}$: one pair in detail (13 to 9), and 30 randomly drawn pairs as a check of how representative it is.
 \end{itemize}
 
-The hypotheses to be tested are:
-\textbf{H1:} for M1 the best tuned threshold stays within $\varepsilon$ of the optimum.
-\textbf{H2:} the failure region of M2 contains the failure region of M1 (the same scenarios plus new ones).
-\textbf{H3:} OA reduces the gap of TH below $\varepsilon$ in the scenarios where TH fails.
+\subsection{Criteria and Comparison with the Literature}
 
-\textbf{Comparison with the literature and criteria of success.} The approach is compared with the literature by policy and by metric. By policy: NS represents static routing without reaction~\cite{hopps2000}, GR a reactive rule that ignores the cost of changing, TH the threshold rules of FlowBender and of Kikuchi et al.~\cite{kabbani2014,kikuchi2025}, and OPT the optimal benchmark used by Anjali et al.\ and Hamouda~\cite{anjali2002,hamouda2020}. By metric: the optimality gap is compared with the values reported for threshold and index policies (1.40\% mean and 4.29\% maximum~\cite{hamouda2020}; below about 0.3\%~\cite{ninomora2008}). The proposed approach brings a benefit over the existing ones if the following criteria are met, and a result that does not meet them is reported as such:
-\begin{itemize}
-  \item \textbf{S1:} for M1, the gap of the tuned TH is not larger than the largest gap reported in the literature (4.29\%) in any scenario.
-  \item \textbf{S2:} for M2, OA has fewer failures than TH at every tolerance $\varepsilon$ used, and its maximum gap is smaller (this is H3).
-  \item \textbf{S3:} the oscillation rate of TH and of OA is lower than that of GR, at a cost that is not higher.
-\end{itemize}
-The comparison with the numbers of other papers is indicative only, since their models and instances differ from the ones used here. The criteria are evaluated on the experiments E1--E6.
+The approach is compared with the literature by policy and by metric. By policy: NS represents static routing without reaction~\cite{hopps2000}, GR a reactive rule that ignores the cost of changing, TH the threshold rules of FlowBender and of Kikuchi et al.~\cite{kabbani2014,kikuchi2025}, and OPT the optimal benchmark used by Anjali et al.\ and Hamouda~\cite{anjali2002,hamouda2020}. By metric: the optimality gap is compared with the values reported for threshold and index policies (1.40\% mean and 4.29\% maximum~\cite{hamouda2020}; below about 0.3\%~\cite{ninomora2008}). The comparison with the numbers of other papers is indicative only, since their models and instances differ from the ones used here.
 
-\subsection{Data}
-
-The experiments use synthetic data, in three forms.
-\begin{itemize}
-  \item \textbf{Grid (E1, E2):} no data file. The chains are the same for all links and the quantities are computed exactly from the model.
-  \item \textbf{Stress test (E3):} the parameters $(\pi_e, \rho_e)$ of every link are drawn at random in the ranges above, with a fixed seed.
-  \item \textbf{Traces (E4):} the script samples 10 traces of 5000 steps of the 7 links of instance B, with a different $\pi_e$ (between $0.10$ and $0.53$) and $\rho_e$ (between $-0.03$ and $0.93$) for every link and a fixed seed. The true parameters are saved, so that the estimation can be checked. The first 5 traces are the training set and the last 5 the test set. The probabilities $p_e$ and $q_e$ are estimated from the transition counts of the training set, $\hat p_e = n_{01}/(n_{00}+n_{01})$ and $\hat q_e = n_{10}/(n_{10}+n_{11})$, where $n_{ab}$ is the number of transitions of link $e$ from state $a$ to state $b$ in the training set. The policies are tuned on the estimated chain, and every policy is replayed on the test traces starting from the initial path $i_0$.
-\end{itemize}
-The traces are generated from the same family of models that is estimated, so they show that the pipeline works, and not that the model describes a real network. The validation on real traffic matrices (G\'{E}ANT) follows the same pipeline; its preparation is described in Section~2.4 and a preliminary check on one source--destination pair is reported in Section~4. It is not one of the experiments E1--E6.
+The study sets the following expectations, and a result that does not meet them is reported as such. Under the constant penalty the tuned TH should stay within the largest gap reported in the literature (4.29\%) in every scenario. Under the overlap penalty OA should have fewer failures than TH at every tolerance and a smaller maximum gap. The oscillation rate of TH and OA should be lower than that of GR, at a cost that is not higher.
 
 \subsection{Validation of the Implementation}
+\label{sec:valid}
 
-The implementation is checked by seven automatic tests, six of them against the checks below:
+The experiments are implemented in Python with NumPy and Matplotlib. The MDP is solved by value iteration and by policy iteration, and Monte Carlo simulation checks the costs independently. Seven automated tests cover the following checks:
 \begin{itemize}
   \item Limit cases: for $s_0 = 0$ the optimal cost equals the greedy cost, and for a very large $s_0$ it equals the never-switch cost.
   \item Solver agreement: value iteration and policy iteration give the same value function, for both penalty models.
   \item Exact versus simulation: the Monte Carlo estimate of the cost of a threshold policy (4000 runs of 300 steps) lies within twice the half-width of its 95\% confidence interval around the exact value of \eqref{eq:policyeval}.
   \item Optimality: no threshold policy with $\theta \in \{0, 0.5, \dots, 3\}$ has a lower cost than the optimal policy.
-  \item Known result: for $k = 2$ and M1, the states where the optimal policy switches have larger gains than the states where it keeps, which is the threshold structure reported in the literature~\cite{anjali2002,hamouda2020}.
+  \item Known result: for two paths and M1, the states where the optimal policy switches have larger gains than the states where it keeps, which is the threshold structure reported in the literature~\cite{anjali2002,hamouda2020}.
   \item Real-data pipeline: the script that converts traffic matrices and a topology into link states, estimates the chains, tunes and replays the policies runs end to end on a small fake dataset in the G\'{E}ANT format. It is a smoke test of the code and not a result.
 \end{itemize}
-The stress test (E3) is also a robustness check of the conclusions with respect to the parameters of the links. The topology is fixed (instance B), so robustness with respect to the topology is not tested.
-\subsection{Summary of the Proposed Approach and Its Original Aspects}
-\label{sec:approach}
+The stress test is also a robustness check of the conclusions with respect to the parameters of the links. The topology is fixed, so robustness with respect to the topology is not tested.
 
-\textbf{The approach in five steps.}
-\begin{enumerate}
-  \item \emph{Model.} The keep-or-switch decision among $k$ candidate paths is an MDP whose state is the current path and the congestion vector of the links used by the candidates (Section~3.4). The switching penalty is constant (M1) or proportional to the fraction of links that change, $s_0\,(1-J)$ (M2, Section~3.3).
-  \item \emph{Exact benchmark.} The optimal policy is computed by value iteration until it is $\eta$-optimal, and the cost of any stationary policy is evaluated exactly by solving a linear system~\eqref{eq:policyeval}, so the gaps are free of simulation noise.
-  \item \emph{Policies.} Never-switch, greedy, a static threshold on the gain, and an overlap-aware threshold whose value grows with the penalty of the move (Section~3.5). The parameters of the thresholds are tuned separately for every scenario, which gives each family its best case.
-  \item \emph{Search for failures.} A scenario is a failure at tolerance $\varepsilon$ if the tuned threshold loses more than $\varepsilon$ of the optimum. Failures are looked for on grids and random scenarios (E1--E3), by an adversarial search (random scenarios followed by hill-climbing, E5) and on a map over the congestion probability of one link and the penalty (E6).
-  \item \emph{Trace-driven check.} The transition probabilities of every link are estimated from the sequence of link states, the policies are tuned on the estimated chains and replayed on a held-out part of the trace, with the same pipeline for synthetic traces and for the G\'{E}ANT matrices (E4 and Section~4).
-\end{enumerate}
-
-\textbf{What is not new.} The MDP formulation, value iteration and the threshold structure of the optimal policy for two paths and a constant penalty are known~\cite{anjali2002,hamouda2020,puterman1994,bertsekas}.
-
-\textbf{What is different from the works reviewed in Section~2.}
-\begin{itemize}
-  \item \emph{Overlap-dependent penalty with an exact optimum.} The works that compare a threshold with an optimum use a switching cost that is constant or independent of the route~\cite{anjali2002,hamouda2020,ninomora2008}, and the works that count the overhead of changing routes do not compare with an optimum~\cite{kikuchi2025,kabbani2014}. Here the penalty depends on the overlap of the two paths and the benchmark is the exact optimal policy.
-  \item \emph{Where the threshold fails, not only how large the gap is.} Instead of a gap on a fixed set of cases, the study looks for the conditions in which the tuned threshold loses most, with an adversarial search and a failure map over the penalty and the congestion probability.
-  \item \emph{Overlap-aware threshold.} The threshold is $\theta_0+\alpha\, s(i,j^*)$, so it depends on the penalty of the specific move. For $\theta_0=0$ and $\alpha=1$ it is the one-step lookahead rule related to the least one-step cost policy of Anjali et al.~\cite{anjali2002}, but with a route-dependent penalty.
-  \item \emph{Explicit information gap.} The optimal policy observes every link, while the thresholds see only the costs of the paths, so the gap measures the loss of the rule together with the loss of information.
-  \item \emph{Link to measured traffic.} Per-link Markov chains are estimated from the G\'{E}ANT matrices~\cite{uhlig2006}, which makes it possible to test the independence assumption of the model on real traffic.
-\end{itemize}
-\section{Case Study}
-\label{sec:case-study}
-
-This chapter evaluates the proposed routing policies on synthetic
-instances and trace-driven data. The experiments compare the optimal
-MDP policy (OPT), never switching (NS), greedy routing (GR), the
-static threshold policy (TH), and the overlap-aware threshold policy
-(OA). The goal is to measure how close the threshold policies are to
-the optimal policy and when accounting for path overlap improves
-their performance.
-
-\subsection{Experimental Setup}
-
-Two network instances are considered, as defined in Section~3.1. Instance A contains two link-disjoint paths and is used to evaluate the constant switching-penalty model. Instance B contains three candidate paths, two of which share two links, allowing the evaluation of overlap-dependent switching costs.
-
-Unless otherwise specified, the experiments use $c^0 = \delta = 1$ and $\gamma = 0.95$. The main parameter grid consists of five switching-penalty ratios and five persistence values, resulting in 25 scenarios per configuration.
-
-The policies (OPT, NS, GR, TH, and OA) are evaluated using the metrics defined in Section~3.6. Threshold parameters are tuned separately for each scenario over the parameter grids specified in Section~3.5.
-\subsection{Data Collection and Preparation}
-
-The evaluation uses two data sources: synthetically generated link-state traces and a publicly available network traffic dataset.
-
-\paragraph{Synthetic data.}
-Synthetic traces are generated using independent two-state Markov chains, one for each network link. Each link alternates between an uncongested state (0) and a congested state (1), according to its transition probabilities. The parameters $\pi_e$ and $\rho_e$ control the congestion probability and temporal persistence of link $e$, respectively.
-
-Ten independent traces of 5,000 time steps each are generated using a fixed random seed. Each observation contains the binary state of all seven links in Instance B. The resulting dataset is stored in \texttt{data/traces.csv}, with columns identifying the run, time step, and link states ($l_0,\ldots,l_6$). The transition parameters used to generate the traces are also saved to allow reproducibility.
-
-For the trace-driven evaluation, the first five traces are used to estimate the transition probabilities, while the remaining five are reserved for testing. This separation prevents the test traces from being used during parameter estimation and policy tuning.
-
-\paragraph{Real network data.}
-The real-data evaluation uses the GÉANT traffic-matrix dataset published by Uhlig et al. \cite{uhlig2006}. It contains 10,772 traffic matrices collected at 15-minute intervals between January and April 2005. The associated anonymized topology contains 23 nodes and 37 links.
-
-The topology and traffic matrices are processed to construct link-level congestion traces. Since the published topology does not provide link capacities, all links are assigned equal weights and capacities for this preliminary experiment. Traffic is mapped onto the selected paths, and each link is classified as congested when its utilization exceeds its own 75th percentile, calculated using the training portion of the data.
-
-The time series is divided chronologically: the first 70\% of observations are used for parameter estimation, and the remaining 30\% for testing. This preserves the temporal order of the measurements and evaluates the policies on traffic observations not used during estimation.
-
-The resulting binary link-state traces are passed through the same estimation and policy-evaluation pipeline as the synthetic data. This makes it possible to examine whether the conclusions obtained from the controlled synthetic experiments also hold when the policies are driven by measured network traffic.
-
-\subsection{Implementation and Validation}
-\label{sec:valid}
-
-The experiments are implemented in Python using NumPy and
-Matplotlib. The MDP is solved using value iteration and policy
-iteration. Monte Carlo simulation is used to check the resulting
-costs independently.
-
-The implementation is validated with seven automated tests:
-\begin{itemize}
-    \item when the switching penalty is zero, OPT agrees with greedy
-    routing; for sufficiently large penalties, it agrees with
-    never-switch;
-    \item value iteration and policy iteration produce the same
-    value function under both penalty models;
-    \item the exact TH cost is consistent with the Monte Carlo
-    estimate and its 95\% confidence interval;
-    \item no threshold policy has a lower cost than OPT;
-    \item in the two-path, constant-penalty case, the optimal policy
-    has a threshold structure, as reported in previous work;
-    \item the real-data pipeline runs end-to-end on a small test
-    dataset.
-\end{itemize}
-
-\subsection{A Worked Example on Instance A}
+\subsection{Worked Example on a Small Instance}
 \label{sec:example}
 
-This example follows the approach step by step on the smallest instance. Instance A has two link-disjoint paths, $P_1=\{a,b\}$ and $P_2=\{c,d\}$, so $C_1(x)=2+x_a+x_b$ and $C_2(x)=2+x_c+x_d$. All links have $\pi=0.3$ and $\rho=0.5$ (hence $p=0.15$ and $q=0.35$), the penalty is constant with $s_0=2$, and $\gamma=0.95$. The MDP has $2\times 16=32$ states. The values in Steps~1 and~2 are obtained by value iteration and policy evaluation; the trace of Step~3 can be checked by hand.
+This example follows the approach step by step on the smallest instance. Instance A has two link-disjoint paths, $P_1=\{a_1,a_2\}$ and $P_2=\{b_1,b_2\}$, so $C_1(x)=2+x_{a_1}+x_{a_2}$ and $C_2(x)=2+x_{b_1}+x_{b_2}$. All links have $\pi=0.3$ and $\rho=0.5$ (hence $p=0.15$ and $q=0.35$), the penalty is constant with $s_0=2$, and $\gamma=0.95$. The MDP has $2\times 16=32$ states. The values in Steps~1 and~2 are obtained by value iteration and policy evaluation; the trace of Step~3 can be checked by hand.
 
-\textbf{Step 1: one Bellman comparison.} Take the state in which the flow is on $P_1$, links $a,b$ are congested and $c,d$ are free. Then $C_1=4$, $C_2=2$ and the gain is $g=2$. Keeping the path has value $4+0.95\,\mathbb{E}[V^*(P_1,x')]=53.17$, while switching has value $2+2+0.95\,\mathbb{E}[V^*(P_2,x')]=51.96$, so the optimal action is to switch. Now take the state in which only $a$ is congested: $C_1=3$, $C_2=2$, $g=1$. Keeping has value $51.67$ and switching $51.93$, so the optimal action is to keep: the switch costs $2$ and the present gain is only $1$.
+\textbf{Step 1: one Bellman comparison.} Take the state in which the flow is on $P_1$, links $a_1,a_2$ are congested and $b_1,b_2$ are free. Then $C_1=4$, $C_2=2$ and the gain is $g=2$. Keeping the path has value $4+0.95\,\mathbb{E}[V^*(P_1,x')]=53.17$, while switching has value $2+2+0.95\,\mathbb{E}[V^*(P_2,x')]=51.96$, so the optimal action is to switch. Now take the state in which only $a_1$ is congested: $C_1=3$, $C_2=2$, $g=1$. Keeping has value $51.67$ and switching $51.93$, so the optimal action is to keep: the switch costs $2$ and the present gain is only $1$.
 
 \textbf{Step 2: the optimal policy.} Among the 16 congestion vectors with the flow on $P_1$, 11 have gain 0, 4 have gain 1 and one has gain 2 (the vector above). The optimal policy switches only in the last one, that is, when $g>1$. It is a threshold rule on the gain with $\theta=1$, which is the value selected by the tuning of TH. The expected discounted costs from the initial distribution are $50.93$ for the optimal policy and for TH with $\theta=1$, $51.74$ for greedy (gap $1.59\%$) and $52.00$ for never-switch (gap $2.11\%$).
 
@@ -391,7 +302,7 @@ This example follows the approach step by step on the smallest instance. Instanc
 \footnotesize
 \begin{tabular}{@{}cccll@{}}
 \toprule
-$t$ & $(a,b\,|\,c,d)$ & $C_1/C_2$ & Greedy & TH, $\theta{=}1$ \\
+$t$ & $(a_1a_2\,|\,b_1b_2)$ & $C_1/C_2$ & Greedy & TH, $\theta{=}1$ \\
 \midrule
 1 & 0\,0\,|\,0\,0 & 2/2 & $P_1$, 2 & $P_1$, 2 \\
 2 & 1\,0\,|\,0\,0 & 3/2 & $P_2$, 4$^\ast$ & $P_1$, 3 \\
@@ -409,352 +320,243 @@ $t$ & $(a,b\,|\,c,d)$ & $C_1/C_2$ & Greedy & TH, $\theta{=}1$ \\
 
 Greedy moves at $t=2$ and $t=3$ for a gain of $1$ each time, pays the penalty twice and ends up on the path it left (oscillation). TH with $\theta=1$ waits until the gain is $2$, and its decisions coincide with those of the optimal policy on this trace, with a total cost of $21$. Never-switch also costs $21$ on this short trace; in expectation it is worse ($52.00$ against $50.93$), because over a longer horizon it cannot leave a path that stays congested.
 
-\subsection{Results}
 
-\subsubsection{E1: Two Paths with Constant Switching Cost}
+\section{Results}
+\label{sec:results}
 
-Instance A is used to check the threshold policy in the simplest
-setting. Across all 25 scenarios, TH has an optimality gap of
-$0.00\%$ to two decimal places. This agrees with the threshold
-structure established for the two-path, constant-penalty case.
+All gaps are relative to the exact optimum and computed by exact policy evaluation, unless stated otherwise.
 
-GR has a mean gap of $4.90\%$, while NS has a mean gap of $7.15\%$.
-The result confirms that a threshold policy can reproduce the
-optimal decisions in this setting without solving the full MDP
-during operation.
+\subsection{E1: Two Paths with Constant Switching Cost}
 
-\subsubsection{E2: Overlapping Paths}
+Across all 25 scenarios of instance A, TH has an optimality gap of $0.00\%$ to two decimal places. This agrees with the threshold structure established for the two-path, constant-penalty case. GR has a mean gap of $4.90\%$ and NS of $7.15\%$, so a threshold policy reproduces the optimal decisions in this setting without solving the full MDP during operation.
 
-Instance B introduces two partially overlapping paths and one
-disjoint path. The experiment compares the constant and
-overlap-dependent switching-penalty models.
+\subsection{E2: Overlapping Paths}
+
+Instance B introduces two partially overlapping paths and one disjoint path. Table~\ref{tab:e2} compares the constant and the overlap-dependent penalty.
 
 \begin{table}[!t]
 \centering
-\caption{Optimality gaps on Instance B.}
+\caption{Optimality gaps on instance B, 25 scenarios (M1: constant penalty, M2: overlap penalty).}
 \label{tab:e2}
 \footnotesize
 \begin{tabular}{lrrr}
-\hline
-Policy & Mean gap & Maximum gap & Scenarios above 5\% \\
-\hline
-TH, constant penalty & 0.01\% & 0.20\% & 0/25 \\
-TH, overlap penalty & 0.16\% & 1.42\% & 0/25 \\
-GR, overlap penalty & 3.42\% & -- & -- \\
-NS, overlap penalty & 8.17\% & -- & -- \\
-\hline
+\toprule
+Policy & Mean & Max & Above 5\% \\
+\midrule
+TH, M1 & 0.01\% & 0.20\% & 0/25 \\
+TH, M2 & 0.16\% & 1.42\% & 0/25 \\
+OA, M2, first grid & 0.07\% & 1.42\% & 0/25 \\
+OA, M2, fine grid & 0.01\% & 0.29\% & 0/25 \\
+GR, M2 & 3.42\% & -- & -- \\
+NS, M2 & 8.17\% & -- & -- \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-The overlap-dependent penalty increases the mean TH gap from
-$0.01\%$ to $0.16\%$ and the maximum gap from $0.20\%$ to
-$1.42\%$. However, all 25 scenarios remain below the $5\%$
-tolerance.
+The overlap-dependent penalty increases the mean TH gap from $0.01\%$ to $0.16\%$ and the maximum gap from $0.20\%$ to $1.42\%$, but all 25 scenarios remain below the $5\%$ tolerance. The worst result occurs for $\rho=0.8$ and $s_0/\delta=4$. On the first grid OA improves on TH in only 3 of the 25 scenarios; on the fine grid its maximum gap is $0.29\%$.
 
-The worst result occurs for $\rho=0.8$ and $s_0/\delta=4$.
-OA does not improve on TH in most scenarios in this experiment:
-it produces a lower gap in only 3 of the 25 scenarios. This
-suggests that overlap awareness is not automatically beneficial
-when the static threshold is already close to optimal.
+\subsection{E3: Random Stress Test}
 
-\subsubsection{E3: Random Stress Test}
-
-The next experiment tests the policies on 100 randomly generated
-scenarios on Instance B. Each link has an independently sampled
-congestion probability $\pi_e\in[0.1,0.6]$ and persistence
-$\rho_e\in[-0.1,0.95]$. The switching penalty is selected from
-$s_0\in\{0.5,1,2\}$.
+Table~\ref{tab:e3} gives the gaps over 100 random scenarios on instance B, with a different $(\pi_e,\rho_e)$ for every link.
 
 \begin{table}[!t]
 \centering
-\caption{Optimality gaps over 100 random scenarios.}
+\caption{Optimality gaps over 100 random scenarios (M1: constant penalty, M2: overlap penalty).}
 \label{tab:e3}
 \footnotesize
 \begin{tabular}{lrrr}
-\hline
-Policy & Mean gap & Median gap & Maximum gap \\
-\hline
-TH, constant penalty & 0.60\% & 0.29\% & 3.63\% \\
-TH, overlap penalty & 0.74\% & 0.26\% & 4.59\% \\
-OA, overlap penalty & 0.30\% & 0.20\% & 1.15\% \\
-\hline
+\toprule
+Policy & Mean & Median & Max \\
+\midrule
+TH, M1 & 0.60\% & 0.29\% & 3.63\% \\
+TH, M2 & 0.74\% & 0.26\% & 4.59\% \\
+OA, M2, first grid & 0.30\% & 0.20\% & 1.15\% \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-No policy exceeds the $5\%$ tolerance. Under the overlap-dependent
-model, TH has a maximum gap of $4.59\%$, while OA reduces it to
-$1.15\%$. OA also reduces the mean gap from $0.74\%$ to $0.30\%$.
-It performs better by more than $0.1$ percentage points in
-30 of the 100 scenarios.
+No policy exceeds the $5\%$ tolerance. Under the overlap-dependent penalty TH has 12 scenarios above $2\%$ and a maximum gap of $4.59\%$, while OA has none above $2\%$ and a maximum of $1.15\%$; OA also reduces the mean gap from $0.74\%$ to $0.30\%$ and is better by more than $0.1$ percentage points in 30 of the 100 scenarios. The fine grid gives the same mean and maximum. The overlap-aware threshold is therefore more useful with heterogeneous links than on the regular grid of E2, although it does not improve every scenario.
 
-The results show that the overlap-aware threshold is more useful
-in heterogeneous scenarios than in the regular grid of E2.
-However, it does not improve every individual scenario.
+\subsection{E4: Trace-Driven Replay on Synthetic Traces}
 
-\subsubsection{E4: Trace-Driven Replay}
-
-A separate experiment checks whether the policies remain effective
-when decisions are replayed on generated traces instead of being
-evaluated only through their exact expected costs.
-
-Ten traces of 5,000 time steps are generated. The first five are
-used to estimate the transition probabilities and tune the
-thresholds. The remaining five are used for testing. The estimated
-transition probabilities have maximum absolute errors of
-$0.009$ for $p$ and $0.008$ for $q$.
-
-The selected parameters are $\theta=1$ for TH and
-$\theta_0=0$, $\alpha=0.5$ for OA.
+A separate experiment checks whether the policies remain effective when decisions are replayed on generated traces instead of being evaluated through exact expected costs. The first five traces are used to estimate the transition probabilities and tune the thresholds, and the other five for testing. The estimated probabilities have maximum absolute errors of $0.009$ for $p$ and $0.008$ for $q$. The selected parameters are $\theta=1$ for TH and $\theta_0=0$, $\alpha=0.5$ for OA. Table~\ref{tab:e4} gives the results.
 
 \begin{table}[!t]
 \centering
-\caption{Trace-driven replay results. Values are means and standard
-errors across the five test traces.}
+\caption{Replay on synthetic traces. Means and standard errors across the five test traces.}
 \label{tab:e4}
 \footnotesize
 \begin{tabular}{lrrr}
-\hline
+\toprule
 Policy & Average cost & Gap & Switches/step \\
-\hline
+\midrule
 OPT & $3.710\pm0.007$ & 0.00\% & 0.023 \\
 NS  & $3.988\pm0.016$ & 7.50\% & 0.000 \\
 GR  & $3.895\pm0.011$ & 5.00\% & 0.174 \\
 TH  & $3.823\pm0.007$ & 3.04\% & 0.034 \\
 OA  & $3.742\pm0.008$ & 0.88\% & 0.044 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
-OA is closer to OPT than TH, with a gap of $0.88\%$ instead of
-$3.04\%$. Both threshold policies switch much less frequently than
-GR. The ordering of the policies is consistent with the stress
-test in E3.
+OA is closer to OPT than TH, with a gap of $0.88\%$ instead of $3.04\%$, and both threshold policies switch much less often than GR (0.034 and 0.044 against 0.174 switches per step). The ordering of the policies is consistent with the stress test. These results validate the estimation and replay pipeline on data generated from the assumed model; they do not show that the independent-link model describes real traffic.
 
-These results validate the estimation and replay pipeline on data
-generated from the assumed transition model. They do not establish
-that the independent-link model accurately describes real network
-traffic.
+\subsection{E5: Adversarial Scenario Search}
+\label{sec:e5}
 
-\subsubsection{E5: Adversarial Scenario Search}
+Random scenarios may not expose the cases in which a static threshold performs poorly. E5 searches for difficult parameter combinations on instance B. Table~\ref{tab:e5} gives the worst scenario found for each of three seeds, under both penalty models (parameters rounded to three decimals).
 
-Random scenarios may not expose the cases in which a static
-threshold performs poorly. E5 therefore searches for difficult
-parameter combinations on Instance B under the overlap-dependent
-penalty model.
-
-The search evaluates 250 random scenarios, with
-$\pi_e\in[0.05,0.95]$ and valid persistence values. It then applies
-local search to the four worst scenarios.
-
-The largest TH gap found is $14.57\%$. In the same scenario, OA
-reduces the gap to $1.84\%$.
-
-This holds for one of the three seeds only. In the other two, OA on
-the first grid has the same gap as TH ($14.95\%$ and $14.29\%$),
-because the value $\alpha=0.25$ is not on the grid. On the fine grid
-the OA gaps are $1.85\%$, $2.30\%$ and $2.36\%$, against $14.55\%$,
-$14.96\%$ and $14.28\%$ for TH. Under the constant penalty the same
-search gives gaps of $11.6\%$--$13.0\%$ for TH.
-
-The difficult cases have an asymmetric structure: link $c$,
-which belongs only to $P_1$, has a high congestion probability
-(close to $0.94$), while link $d$, which belongs only to $P_2$,
-has a much lower probability (between approximately $0.1$ and
-$0.25$). The switching penalty is also high, with
-$s_0/\delta$ close to $4$.
-
-This is a case where one threshold must handle both switching
-between similar paths and switching to a disjoint path. The
-overlap-aware policy can use different effective switching
-thresholds for these decisions.
-
-\subsubsection{E6: Failure Region}
-
-E6 studies the effect of the congestion probability of link $c$
-and the switching penalty. The probability of link $d$ is fixed
-at $0.1$, the other link probabilities at $0.3$, and all
-persistence values at $0.5$.
-
-The experiment evaluates 80 combinations of $\pi_c$ and
-$s_0/\delta$.
-
-For TH, 15 of the 80 scenarios have a gap above $5\%$, and
-37 have a gap above $2\%$. For OA, the corresponding counts
-are 6 and 8. At low switching penalties,
-$s_0/\delta\leq1$, both policies have gaps below $0.1\%$.
-
-With OA tuned on the fine grid, the maximum gap is $2.10\%$, no
-scenario exceeds $5\%$ and 4 exceed $2\%$, so the failures of the
-first grid come from the tuning grid and not from the form of the rule.
-
-The failure region is therefore concentrated in scenarios with
-high switching penalties and asymmetric congestion probabilities.
-OA reduces the number of scenarios with large gaps, although
-some difficult cases remain.
-
-Figure~\ref{fig:failure-region} shows the resulting failure
-regions.
-
-\begin{figure}[!t]
+\begin{table*}[!t]
 \centering
-\includegraphics[width=0.75\linewidth]{failure_region_pi_s0.png}
-\caption{Failure regions of TH and OA as a function of the
-congestion probability of link $c$ and the switching penalty.}
-\label{fig:failure-region}
-\end{figure}
+\caption{Worst scenario found by the adversarial search: gap to the optimum (\%). Under the constant penalty OA reduces to TH.}
+\label{tab:e5}
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+Penalty & Seed & $s_0/\delta$ & $\pi_c$ & $\pi_d$ & TH & OA, first grid & OA, fine grid \\
+\midrule
+overlap (M2) & 0 & 3.57 & 0.94 & 0.12 & 14.55 & 1.85 & 1.85 \\
+overlap (M2) & 1 & 4.00 & 0.93 & 0.18 & 14.96 & 14.96 & 2.30 \\
+overlap (M2) & 2 & 4.00 & 0.93 & 0.05 & 14.28 & 14.28 & 2.36 \\
+\midrule
+constant (M1) & 0 & 3.56 & 0.95 & 0.12 & 13.02 & $=$ TH & $=$ TH \\
+constant (M1) & 1 & 4.00 & 0.81 & 0.05 & 11.62 & $=$ TH & $=$ TH \\
+constant (M1) & 2 & 3.65 & 0.86 & 0.05 & 12.18 & $=$ TH & $=$ TH \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\subsection{Preliminary Validation on GÉANT}
+The failures are large under both penalty models, so the overlap penalty is not their origin. The difficult cases share one structure: link $c$, used only by $P_1$, is congested with probability between $0.81$ and $0.95$, link $d$, used only by $P_2$, with probability between $0.05$ and $0.18$, and the penalty is close to its maximum ($s_0/\delta$ between $3.5$ and $4$).
+
+The optimal policy of the scenario of seed 1 (overlap penalty) shows why one threshold is not enough. It moves from $P_1$ to $P_2$ in every state with gain 1 (these congestion vectors have stationary probability $0.73$), and never moves from $P_2$ to $P_3$ at gain 1 (probability $0.08$). Because $c$ is almost always congested, $P_1$ stays more expensive than $P_2$ for a long time, so a gain of 1 repeats at every step and recovers the penalty quickly, whereas the advantage of $P_3$ over $P_2$ is short-lived and does not recover the larger penalty. A single threshold must take the same decision for both moves: with $\theta=1$ the flow stays on $P_1$, with $\theta=0$ it also makes the unprofitable moves and oscillates, and the best single threshold loses $14.96\%$. OA with $\theta_0=0$ and $\alpha=0.25$ uses the threshold $0.5$ for the cheap move ($s(1,2)=2$) and $1$ for the others ($s=4$), which is what the optimum does; this is why OA on the fine grid reaches $2.30\%$, while the first grid, without $\alpha=0.25$, leaves OA equal to TH in two of the three seeds. The same asymmetry is present under the constant penalty, where OA cannot separate the moves, which suggests that the cause is the different persistence of the advantage of different moves and not the penalty model.
+
+\subsection{E6: Failure Region}
+
+E6 studies the effect of the congestion probability of link $c$ and of the switching penalty: the probability of link $d$ is fixed at $0.1$, the other links at $0.3$, and all persistence values at $0.5$, over 80 combinations of $\pi_c$ and $s_0/\delta$. Figure~\ref{fig:failure-region} shows the failure regions under the overlap penalty.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{failure_region_pi_s0.png}
+\caption{Gap to the optimum of TH and of OA (first and fine grid) as a function of the congestion probability of link $c$ and the switching penalty, overlap penalty.}
+\label{fig:failure-region}
+\end{figure*}
+
+For TH, 15 of the 80 scenarios have a gap above $5\%$ and 37 above $2\%$. For OA on the first grid the counts are 6 and 8. With OA on the fine grid the maximum gap is $2.10\%$, no scenario exceeds $5\%$ and 4 exceed $2\%$. At low penalties, $s_0/\delta\leq1$, both policies have gaps below $0.1\%$. Under the constant penalty the maximum TH gap on the map is $4.20\%$ and no scenario exceeds $5\%$. The failure region is therefore concentrated in scenarios with high penalties and asymmetric congestion probabilities; the overlap-dependent penalty enlarges it but does not create it, and what remains of it for OA comes from the tuning grid and not from the form of the rule.
+
+\subsection{Preliminary Validation on G\'{E}ANT}
 \label{sec:geant}
 
-The final experiment uses traffic matrices from the GÉANT network
-dataset described by Uhlig et al. The dataset contains 10,772
-traffic matrices sampled every 15 minutes between January and
-April 2005. The anonymized topology contains 23 nodes and
-37 links.
-
-The topology is reconstructed from the available data. Since
-link capacities and original IGP weights are unavailable, all
-links are assigned unit weight and equal capacity. Candidate
-paths are then computed on this approximate topology.
-
-The first 70\% of the matrices are used for training and the
-remaining 30\% for testing, giving 7,540 training and 3,232
-testing intervals.
-
-Link congestion is represented by a binary state. A link is
-considered congested when its utilization exceeds its own
-75th percentile, calculated on the training data. Consequently,
-each link has a congestion probability of approximately $0.25$
-by construction.
-
-The selected source-destination pair is 13 to 9, with three
-candidate paths containing four links each and ten distinct links
-in their union. The paths were selected to allow comparison
-between alternatives with similar lengths. The link states are
-derived from network-wide traffic, rather than from the traffic
-of this individual source-destination pair.
+The selected pair is 13 to 9, with three candidate paths of four links each and ten distinct links in their union. Table~\ref{tab:geant} gives the mean cost per step on the test period, with the policies tuned on the estimated chain and replayed on the observed link states.
 
 \begin{table}[!t]
 \centering
-\caption{Estimated-model costs on the GÉANT test period.}
+\caption{Mean cost per step on the G\'{E}ANT test period, pair 13 to 9. OPT$_{\mathrm{est}}$ is the optimum of the estimated independent-link model.}
 \label{tab:geant}
 \footnotesize
 \begin{tabular}{lrrr}
-\hline
+\toprule
 Policy & $s_0=2$ & $s_0=4$ & $s_0=8$ \\
-\hline
-OPT & 4.241 & 4.337 & 5.107 \\
+\midrule
+OPT$_{\mathrm{est}}$ & 4.241 & 4.337 & 5.107 \\
 NS  & 5.107 & 5.107 & 5.107 \\
 GR  & 4.238 & 4.314 & 4.465 \\
 TH  & 4.238 & 4.301 & 4.315 \\
 OA  & 4.238 & 4.301 & 4.315 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
-For $s_0=2$, NS has a cost approximately $20.4\%$ higher than
-OPT. At $s_0=4$, TH has a lower cost than GR while switching
-approximately eleven times less frequently. At $s_0=8$, the
-estimated MDP assigns no value to switching, while the policies
-replayed on the observed data still benefit from switching.
+For $s_0=2$, NS has a cost approximately $20.4\%$ higher than OPT$_{\mathrm{est}}$. At $s_0=4$, TH has a lower cost than GR while switching approximately eleven times less often (0.0040 against 0.0439 switches per step). At $s_0=8$, the estimated MDP assigns no value to switching, while the policies replayed on the observed data still benefit from it. A second pair, 11 to 7, tested at $s_0=2$, gave the same qualitative result: GR, TH and OPT$_{\mathrm{est}}$ had a cost of $3.044$, while NS was approximately $42.8\%$ more expensive.
 
-The negative gaps obtained by comparing TH with the estimated
-OPT in some settings do not mean that TH is better than the
-optimal policy. OPT is optimal only for the assumed model, which
-treats link states as independent. The real traces contain
-correlated link behaviour: the mean absolute pairwise correlation
-is $0.38$, and the maximum is $0.84$. This difference can make
-the estimated optimal policy a poor benchmark for the observed
-data.
+The negative gaps of TH relative to the estimated optimum in some settings do not mean that TH beats the optimal policy: OPT$_{\mathrm{est}}$ is optimal only for the assumed model, which treats link states as independent. The real traces contain correlated link behaviour (mean absolute pairwise correlation $0.38$, maximum $0.84$), which can make the estimated optimum a poor benchmark for the observed data.
 
-A second source-destination pair, 11 to 7, was also tested at
-$s_0=2$. It produced the same qualitative result: GR, TH and
-OPT had a cost of $3.044$, while NS was approximately $42.8\%$
-more expensive.
+Pair 13 to 9 was selected as the pair with the largest mean traffic among those with a usable set of candidate paths, so its reduction in switches should be read as an example, not as an average. To check how representative it is, the same pipeline was run on 30 further ordered pairs drawn at random (fixed seed) among those with a usable set of three candidate paths (6 to 10 links per pair; mean absolute correlation of the link states $0.24$, from $0.12$ to $0.45$). Here every policy family is tuned by replay on the training period. Table~\ref{tab:geant30} gives the mean cost per step.
 
-This experiment is preliminary. The anonymized topology does not
-provide the original capacities or IGP weights, and only a small
-number of source-destination pairs and penalty values are tested.
-The results demonstrate that the pipeline can be applied to
-public traffic data, but they are not sufficient to validate the
-model on real networks.
+\begin{table}[!t]
+\centering
+\caption{Mean cost per step on the G\'{E}ANT test period, mean over 30 random pairs.}
+\label{tab:geant30}
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Policy & $s_0=2$ & $s_0=4$ & $s_0=8$ \\
+\midrule
+OPT$_{\mathrm{est}}$ & 2.943 & 2.949 & 2.962 \\
+NS  & 3.035 & 3.035 & 3.035 \\
+GR  & 2.942 & 2.959 & 2.993 \\
+TH  & 2.944 & 2.953 & 2.956 \\
+OA  & 2.944 & 2.953 & 2.956 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Discussion and Limitations}
-\label{sec:interp}
+Relative to GR, the cost of TH changes by $+0.06\%$ (standard error $0.07$) at $s_0=2$, $-0.14\%$ ($0.13$) at $s_0=4$ and $-0.99\%$ ($0.29$) at $s_0=8$; TH is cheaper than GR on 11 of the 30 pairs at $s_0=4$ and on 15 at $s_0=8$, and more expensive on 2 and 1. The main effect is on the switching frequency: relative to GR, TH reduces the total number of switches 1.3 times at $s_0=2$, 6.1 times at $s_0=4$ and 38.6 times at $s_0=8$, and the oscillation rate falls from $0.173$ for GR to $0.094$, $0.029$ and $0.000$. OA behaves like TH on this data. The reduction of about eleven times of pair 13 to 9 at $s_0=4$ is thus larger than the average of 6.1 times over the 30 pairs.
 
-The experiments show three main results.
 
-First, in the two-path constant-penalty setting, TH reproduces
-the optimal policy across all tested scenarios. This agrees with
-the threshold structure reported in previous work.
+\section{Discussion}
+\label{sec:discussion}
 
-Second, the static threshold remains close to optimal in the
-regular overlap-aware grid and in most randomly generated
-scenarios. However, E5 and E6 show that it can fail when switching
-costs are high and congestion probabilities differ substantially
-between overlapping paths. In these cases, OA reduces the gap
-considerably, although it does not eliminate every failure.
+\subsection{Interpretation}
 
-Third, the trace-driven and GÉANT experiments show that the
-evaluation pipeline can be applied to time-series data. The
-GÉANT results also expose an important limitation: the
-independent-link assumption does not capture the correlations
-observed in real traffic.
+In the two-path, constant-penalty setting TH reproduces the optimal policy in all tested scenarios, in agreement with the threshold structure reported in previous work. With three paths it remains close to optimal on the regular grid and in most random scenarios, but the adversarial search and the failure map show that it can lose more than $11\%$ when the penalty is large and the congestion probabilities of the links that distinguish two overlapping paths differ strongly. A single threshold cannot tell a lasting advantage, which recovers the penalty, from a short-lived one, which does not. The overlap-aware threshold can, because its threshold depends on the penalty of the move, and it repairs most of the loss provided its parameters are tuned finely enough. On the first grid the repair failed only because one value was missing, so the adversarial search is also a test of the tuning procedure and not only of the rule.
 
-The experiments have the following limitations:
+\subsection{Comparison with Existing Work}
+
+Under the constant penalty the tuned TH stays below the largest gap reported by Hamouda~\cite{hamouda2020} (4.29\%) in every scenario of E1--E3 (maximum $3.63\%$), and below the mean of $1.40\%$ in E1 and E2. Its gap in the stress test with overlap penalty (mean $0.74\%$, maximum $4.59\%$) is of the order of the values reported by Hamouda and larger than the gap below about $0.3\%$ reported by Ni{\~n}o-Mora~\cite{ninomora2008} for an index policy. These comparisons are indicative only, since the models and the instances differ. The adversarial gaps of $11.6$--$15.0\%$ have no counterpart in the cited works, which do not search for the worst case. NS and GR confirm the trade-off that motivates thresholds: NS loses $7.15\%$ (E1) to $8.17\%$ (E2), GR $4.90\%$ to $3.42\%$, and on G\'{E}ANT GR switches several times more often than TH at similar cost.
+
+\subsection{Validity of the Conclusions}
+
+Several elements support the conclusions. The gaps are computed by exact policy evaluation, which removes simulation noise; seven automated tests check the solvers, the limit cases and the known threshold structure; the stress test varies the link parameters; and the failures are found by a search over a wide parameter range with three seeds and two penalty models. The worst cases found are lower bounds on the loss of the static threshold, not a proof of the worst case. The sensitivity of the OA result to its grid shows that conclusions about a tuned family depend on the tuning budget.
+
+\subsection{Limitations}
+
 \begin{itemize}
-    \item The synthetic experiments use a fixed topology with at
-    most seven links and three candidate paths.
-    \item The threshold parameters are tuned separately for each
-    scenario, giving the policies access to information that may
-    not be available in an online deployment.
-    \item OPT uses the full MDP state, while TH and OA make
-    decisions from path costs. The policies therefore do not have
-    the same information.
-    \item The replay traces are generated from the assumed
-    transition model, so they validate estimation and replay,
-    not the realism of that model.
-    \item The GÉANT topology is anonymized and lacks original
-    capacities and IGP weights. Only a small number of
-    source-destination pairs are evaluated.
-    \item The overlap-aware policy considers the overlap with the
-    cheapest alternative path and does not implement a separate
-    hysteresis mechanism.
-    \item The tolerance $\varepsilon=5\%$ is used as the main
-    acceptance criterion. Other tolerances may lead to different
-    conclusions.
+  \item The synthetic experiments use a fixed topology with at most seven links and three candidate paths.
+  \item The parameters are tuned separately for each scenario, which gives the policies access to information that may not be available online. OA has two parameters and, on the fine grid, 153 members against 13 for TH, so part of its advantage may come from tuning freedom. Under the constant penalty OA reduces to TH and does not help.
+  \item OPT uses the full MDP state, while TH and OA decide from path costs, so the policies do not have the same information.
+  \item The replay traces are generated from the assumed transition model, so they validate estimation and replay and not the realism of that model.
+  \item The G\'{E}ANT topology is anonymized and lacks capacities and IGP weights, link states come from a binarization of network-wide load, and the independence assumption does not hold (mean absolute correlation $0.24$ to $0.38$), so gaps to the estimated optimum cannot be read as in the synthetic case. Only a small number of pairs are evaluated (two in detail and 30 random ones).
+  \item OA considers the overlap with the cheapest alternative path and has no hysteresis mechanism.
+  \item The tolerance $\varepsilon=5\%$ is the main acceptance criterion; other tolerances may lead to different conclusions.
 \end{itemize}
-\section{Conclusions}
+
+\section{Conclusions and Future Work}
 \label{sec:conclusions}
 
-This paper measured how far threshold rules for rerouting are from the exact optimum when the cost of a switch depends on how much the old and the new path share. The keep-or-switch decision was modeled as a Markov decision process, the optimal policy was computed by value iteration, and a tuned static threshold and an overlap-aware threshold were compared with it on small instances, in an adversarial search and in a preliminary check on public G\'{E}ANT traffic.
+This paper measured how far a threshold rerouting rule is from the optimal
+decision when the switching cost depends on path overlap, using an exactly
+solved Markov decision process as the benchmark.
+The static threshold is optimal to two decimals for two disjoint paths with
+a constant penalty and stays within 4.59\% of the optimum on the regular grid
+and in the random stress test with three paths. An adversarial search,
+however, finds gaps of up to 15.0\% under the overlap-dependent penalty and
+13.0\% under a constant one. In all worst cases found, a link used by only
+one of two overlapping paths is almost always congested and the penalty is
+large: a single threshold cannot separate a lasting advantage from a
+short-lived one.
 
-On small instances the tuned static threshold is close to the optimum. With two disjoint paths and a constant penalty it is optimal in all 25 scenarios. With three paths its maximum gap is 1.42\% on the homogeneous grid and 4.59\% in the random stress test with heterogeneous links, and the overlap-dependent penalty raises the mean gap on the grid from 0.01\% to 0.16\%. This is of the order of the 1.40\% mean and 4.29\% maximum reported by Hamouda~\cite{hamouda2020} for a threshold heuristic, and larger than the gap below about 0.3\% reported by Ni{\~n}o-Mora~\cite{ninomora2008} for an index policy; the comparison is indicative only, since the models and the instances differ.
+The overlap-aware threshold removes most of this loss when tuned on a fine
+grid, with gaps of at most 2.4\%, although some of the improvement may come
+from its larger number of parameters, and it offers no help under a constant
+penalty. On G\'{E}ANT traffic, thresholds switch much less often than greedy
+rerouting at similar cost (6.1 times less on average over 30 random pairs at
+$s_0=4$). Since link independence does not hold there, the synthetic
+optimality gaps cannot be transferred to real traffic.
 
-The threshold fails, however, when the switching penalty is large ($s_0/\delta$ between 3.5 and 4) and the congestion probabilities of the links that distinguish two overlapping paths differ strongly. The adversarial search found gaps of 14.3\%--15.0\% under the overlap-dependent penalty (three seeds) and of 11.6\%--13.0\% under the constant penalty. On the map over the congestion probability of one link and the penalty, 15 of the 80 scenarios exceed 5\% under the overlap-dependent penalty, against none under the constant penalty (maximum 4.20\%). The overlap-dependent penalty therefore enlarges the failure region, but it does not create it.
+These results are limited to small instances with a single flow and
+per-scenario tuning. Future work includes:
+\begin{itemize}
+  \item \emph{Larger topologies with several interacting flows.}
+  \item \emph{Correlated link states,} as observed on G\'{E}ANT.
+  \item \emph{Policies learned directly from traces,} without the
+    independent-link model.
+  \item \emph{Hysteresis rules in the style of
+    FlowBender~\cite{kabbani2014},} which require a counter in the state.
+  \item \emph{The realism of the adversarial scenarios,} namely whether such
+    congestion probabilities and penalty ratios occur in real networks.
+\end{itemize}
 
-The overlap-aware threshold reduces the loss in the stress test (mean gap from 0.74\% to 0.30\%, maximum from 4.59\% to 1.15\%, and no failure at the 2\% tolerance against 12 for the static threshold) and on most of the map (6 scenarios above 5\% against 15 on the first grid, none on the fine
-grid). On the first grid it does not remove the failures at the largest
-penalty, where in two of the three seeds its gap equals that of the
-static threshold; on the fine grid its gap is at most 2.4\% in all three. Since this rule has three parameters against one, part of its advantage may come from the extra tuning flexibility. On one source--destination pair of the G\'{E}ANT data, a threshold reaches the cost of greedy rerouting with about eleven times fewer switches, and never-switch costs 20.4\% more than the policy that is optimal for the estimated model at $s_0=2$. The independence assumption of the model does not hold on this traffic (mean absolute correlation 0.38), so the gaps to the estimated optimum cannot be read as in the synthetic case.
 
-Regarding the research questions of Section~1: (i) a tuned static
-threshold is close to the optimum on small instances, within 1.42\% on
-the homogeneous grid and 4.59\% in the stress test, and optimal for two
-paths with a constant penalty; (ii) it fails when the penalty is large
-and the congestion probabilities of the links that distinguish two
-overlapping paths differ strongly, with gaps of 11.6\%--15.0\% in the
-adversarial search; (iii) the overlap-aware threshold repairs most of
-these failures under the overlap-dependent penalty, but not at the
-largest penalty; (iv) on measured G\'{E}ANT traffic a threshold matches
-greedy rerouting with far fewer switches, but the independence
-assumption does not hold, so this answer is only preliminary.
-
-With respect to the hypotheses of Section~3.7, H1 is supported inside the ranges of E1--E3, where the gap stays below the 4.29\% of criterion S1, but not in the adversarial search. H2 is partly supported, because the overlap-dependent penalty enlarges the failure region without creating it. H3 is supported in the stress test and on most of the map, but not at the largest penalty. Criterion S3 is supported only through the switching frequency, since the oscillation rate was not reported: in E4 greedy switches about five times more often than the static threshold (0.174 against 0.034 per step) at a higher cost.
-
-The conclusions rest on exact policy evaluation, which removes simulation noise, on seven automatic tests (limit cases, agreement of value iteration and policy iteration, agreement of the exact costs with Monte Carlo estimates, and the known threshold structure), and on a stress test over the link parameters. They are limited to a fixed topology of at most seven links and three paths, to three random seeds in the adversarial search, to synthetic traces and a single real pair, to thresholds tuned separately for each scenario, and to an optimal policy that observes every link while the thresholds see only the costs of the paths.
-
-Future work includes larger topologies and several flows, link states with correlation or a policy learned directly from traces, a threshold per destination to test why the static threshold fails, a hysteresis rule in the style of FlowBender~\cite{kabbani2014}, and a fair tuning budget for the static threshold.
 \begin{thebibliography}{10}
 
 \bibitem{alizadeh2014}
@@ -781,8 +583,8 @@ J.~S. Banks and R.~K. Sundaram, ``Switching costs and the {Gittins} index,''
   \emph{Econometrica}, vol.~62, no.~3, pp. 687--694, 1994.
 
 \bibitem{bertsekas}
-D.~P. Bertsekas, \emph{Dynamic Programming and Optimal Control}.\hskip 1em plus
-  0.5em minus 0.4em\relax Belmont, MA: Athena Scientific.
+D.~P. Bertsekas, \emph{Dynamic Programming and Optimal Control}, vol.~I, 4th~ed.
+  Belmont, MA: Athena Scientific, 2017.
 
 \bibitem{fortz2000}
 B.~Fortz and M.~Thorup, ``Internet traffic engineering by optimizing {OSPF}

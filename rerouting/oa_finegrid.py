@@ -1,11 +1,3 @@
-"""OA tuned on a finer (theta0, alpha) grid, overlap penalty, instance B. self-contained (needs only model.py).
-
-the first grid (alpha in {0, .5, 1, 1.5, 2}) has no alpha = 0.25, which is the value the failure scenarios of E5/E6 need,
-so OA looked as bad as TH at the largest penalty. this script reports TH, OA (first grid) and OA (fine grid) side by side.
-
-usage: python oa_finegrid.py e2|e3|e5|e6     (e5 needs results/adversarial_overlap.csv from adversarial_search.py)
-writes results/oa_finegrid_<exp>.csv and prints mean / max gap and the number of failures at 2% and 5%.
-"""
 import csv
 import os
 import sys
@@ -14,8 +6,8 @@ import model as md
 
 gamma = 0.95
 thetas = np.arange(0, 3.01, 0.25)
-th0s, alphas = np.arange(0, 2.01, 0.5), [0.0, 0.5, 1.0, 1.5, 2.0]                 # first grid (25 members)
-th0s_f, alphas_f = np.arange(0, 2.01, 0.25), np.arange(0, 2.01, 0.125)           # fine grid (153 members)
+th0s, alphas = np.arange(0, 2.01, 0.5), [0.0, 0.5, 1.0, 1.5, 2.0]
+th0s_f, alphas_f = np.arange(0, 2.01, 0.25), np.arange(0, 2.01, 0.125)
 inst = md.make_instance([[0, 1, 2], [0, 1, 3], [4, 5, 6]])
 m, cc = inst["m"], inst["cc"]
 here = os.path.dirname(os.path.abspath(__file__))
